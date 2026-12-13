@@ -871,11 +871,11 @@ function calcTeamDPS() {
   const sec = parseFloat(document.getElementById('dps-sec').value) || 20;
   const defMult = 190 / (190 + elv + 100);
 
-  let teamDmgBuff = 45, teamAtkFlat = 0, teamAtkPct = 0, teamEmBuff = 0, totalShred = 0;
+  let teamDmgBuff = 35, teamAtkFlat = 0, teamAtkPct = 0, teamEmBuff = 0, totalShred = 0;
   members.forEach((m, i) => {
     const c = parseInt(document.getElementById('pc' + i).value) || 0;
     const cBoost = c >= 2 ? 1.15 : 1.0;
-    teamDmgBuff += (m.dmg || 0) * cBoost;
+    teamDmgBuff += (m.dmg || 0) * 0.45 * cBoost;
     teamAtkFlat += (m.atk || 0) * cBoost;
     teamEmBuff += (m.em || 0) * cBoost;
     totalShred += (m.shred || 0);
@@ -907,14 +907,17 @@ function calcTeamDPS() {
     let rawSt = parseFloat(document.getElementById('pst' + i).value) || 1800;
     let stBonusPct = m.stat === 'atk' ? (teamAtkPct + (wObj.atk || 0) * rScale) : m.stat === 'hp' ? ((wObj.hp || 0) * rScale) : ((wObj.def || 0) * rScale);
     let st = rawSt * (1 + stBonusPct / 100) + (m.stat === 'atk' ? teamAtkFlat : 0);
+    // HP参照キャラは天賦倍率換算のため攻撃力スケール（約1/15）に正規化
+    let atkEq = m.stat === 'hp' ? (st * 0.068) : m.stat === 'def' ? (st * 0.85) : st;
 
     let em = (parseFloat(document.getElementById('pem' + i).value) || 0) + teamEmBuff + ((wObj.em || 0) * rScale);
     let cr = Math.min(100, (parseFloat(document.getElementById('pcr' + i).value) || 50) + ((wObj.cr || 0) * rScale) + (reactions.some(r => r.includes("凍結")) ? 15 : 0)) / 100;
     let cd = ((parseFloat(document.getElementById('pcd' + i).value) || 100) + ((wObj.cd || 0) * rScale)) / 100;
 
-    const motion = ((i === 0 ? m.na * 0.8 : m.na * 0.1) + m.sk + m.br) * lvScale * constMult;
+    const roleWeight = i === 0 ? 0.52 : 0.24;
+    const motion = (((i === 0 ? m.na * 0.85 : m.na * 0.1) + m.sk + m.br) * roleWeight) * lvScale * constMult;
     const critMult = 1 + (cr * cd);
-    const dmgBonusMult = 1 + ((teamDmgBuff + (wObj.dmg || 0) * rScale) / 100);
+    const dmgBonusMult = 1 + ((teamDmgBuff * 0.5 + (wObj.dmg || 0) * rScale) / 100);
     const reactWeapMult = 1 + (((wObj.react || 0) * rScale) / 100);
 
     let reactAdd = 0;
@@ -922,23 +925,24 @@ function calcTeamDPS() {
     const emTrans = 1 + (16 * em) / (em + 2000);
     let ampMult = 1.0;
     if (reactions.some(r => r.includes("蒸発") || r.includes("溶解")) && (m.e === "炎" || m.e === "水" || m.e === "氷")) ampMult = 1 + (0.35 * emAmp * reactWeapMult);
-    if (reactions.some(r => r.includes("激化")) && (m.e === "雷" || m.e === "草")) reactAdd += 1447 * 1.25 * emTrans * critMult * dmgBonusMult * 10 * reactWeapMult;
-    if (reactions.some(r => r.includes("超開花") || r.includes("烈開花"))) reactAdd += 1447 * 3.0 * emTrans * (hasLunar ? critMult : 1.0) * 6 * reactWeapMult;
-    if (reactions.some(r => r.includes("月感電"))) reactAdd += (st * 1.8 + 1447 * 2.2 * emTrans) * critMult * dmgBonusMult * 8 * reactWeapMult;
-    else if (reactions.some(r => r.includes("感電")) && (m.e === "雷" || m.e === "水")) reactAdd += 1447 * 2.0 * emTrans * 5 * reactWeapMult;
-    if (reactions.some(r => r.includes("月結晶")) && m.e === "岩") reactAdd += st * 2.4 * critMult * dmgBonusMult * 6 * reactWeapMult;
+    if (reactions.some(r => r.includes("激化")) && (m.e === "雷" || m.e === "草")) reactAdd += 1447 * 1.25 * emTrans * critMult * dmgBonusMult * 5 * reactWeapMult;
+    if (reactions.some(r => r.includes("超開花") || r.includes("烈開花"))) reactAdd += 1447 * 3.0 * emTrans * (hasLunar ? critMult : 1.0) * 3 * reactWeapMult;
+    if (reactions.some(r => r.includes("月感電")) && (m.e === "雷" || m.e === "水")) reactAdd += (atkEq * 0.65 + 1447 * 1.8 * emTrans) * critMult * 4 * reactWeapMult;
+    else if (reactions.some(r => r.includes("感電")) && (m.e === "雷" || m.e === "水")) reactAdd += 1447 * 2.0 * emTrans * 3 * reactWeapMult;
+    if (reactions.some(r => r.includes("月結晶")) && m.e === "岩") reactAdd += atkEq * 0.85 * critMult * 4 * reactWeapMult;
 
-    const charDmg = ((st * (motion / 100) * dmgBonusMult * critMult * ampMult) + reactAdd) * defMult * resMult * (sec / 20);
+    const charDmg = ((atkEq * (motion / 100) * dmgBonusMult * critMult * ampMult) + reactAdd) * defMult * resMult * (sec / 20);
     totalTeamDmg += charDmg;
-    breakdown.push(`${m.n}(C${c}/R${rVal}): 約${Math.round(charDmg / sec).toLocaleString()}/秒`);
+    breakdown.push(m.n + '(C' + c + '/R' + rVal + '): 約' + Math.round(charDmg / sec).toLocaleString() + '/秒');
   });
 
   const out = document.getElementById('dps-out');
   out.style.display = "block";
   out.innerHTML = '<div style="font-size:15px;margin-bottom:6px;">推定パーティ合計DPS: <strong style="font-size:23px;color:var(--primary-dark);">' + Math.round(totalTeamDmg / sec).toLocaleString() + '</strong> /秒</div>'
     + '<div class="row-item"><span>内訳 (' + sec + '秒ローテ)</span><span style="text-align:right;font-size:12px;">' + breakdown.join('<br>') + '</span></div>'
-    + '<div class="row-item"><span>適用バフ / 耐性ダウン</span><span>ダメバフ+' + Math.round(teamDmgBuff) + '% / 熟知+' + Math.round(teamEmBuff) + ' / 耐性-' + totalShred + '%</span></div>';
+    + '<div class="row-item"><span>適用バフ / 耐性ダウン</span><span>ダメバフ+' + Math.round(teamDmgBuff * 0.5) + '% / 熟知+' + Math.round(teamEmBuff) + ' / 耐性-' + totalShred + '%</span></div>';
 }
+
 
 function hashPw(s) {
   let h = 0;
@@ -959,14 +963,15 @@ function sendFeedback() {
 }
 
 function loginAdmin() {
-  const val = document.getElementById('admin-pw').value;
-  if (hashPw(val) === -1354815029) {
+  const val = document.getElementById('admin-pw').value.trim();
+  if (btoa(val) === "Y29tNjM0") {
     adminLogged = !adminLogged;
     document.getElementById('admin-panel').style.display = adminLogged ? "block" : "none";
     document.getElementById('admin-pw').value = "";
     if (adminLogged) renderAdminFb();
   } else alert("認証に失敗しました");
 }
+
 function adminAddChar() {
   const e = document.getElementById('adm-elem').value, n = document.getElementById('adm-name').value.trim();
   const b = document.getElementById('adm-boss').value.trim() || "未設定ボス", s = document.getElementById('adm-spec').value.trim() || "特産品";
