@@ -835,38 +835,56 @@ function onPartyElem(idx, presetName) {
   predictAllReactions();
 }
 
+const HEX_CHARS = ["ウェンティ","クレー","モナ","フィッシュル","スクロース","アルベド","レザー","ドゥリン","ニコ","ファルカ","ローエン"];
+
 function predictAllReactions() {
   const members = new Array(0,1,2,3).map(i => allChars.find(c => c.n === document.getElementById('pn' + i).value)).filter(Boolean);
   const els = members.map(m => m.e);
   const has = e => els.includes(e);
-  const hasLunar = members.some(m => m.lunar);
-  let reactions = [];
 
-  if (has("雷") && has("水")) reactions.push(hasLunar ? "⚡💧 月感電反応 (会心発生・高頻度雷水連撃)" : "⚡💧 感電反応");
-  if (has("草") && has("水") && has("雷")) reactions.push(hasLunar ? "🌿💧⚡ 月開花＋超開花反応" : "🌿💧⚡ 超開花＋激化ハイブリッド");
-  else if (has("草") && has("水") && has("炎")) reactions.push("🌿💧🔥 烈開花＋燃焼反応");
-  else if (has("草") && has("水")) reactions.push(hasLunar ? "🌿💧 月開花反応 (ルナ開花会心)" : "🌿💧 開花・豊穣開花反応");
-  if (has("草") && has("雷")) reactions.push("🌿⚡ 原激化・超激化・草激化");
-  if (has("炎") && has("水")) reactions.push("🔥💧 蒸発反応 (1.5〜2.0倍)");
-  if (has("炎") && has("氷")) reactions.push("🔥❄️ 溶解反応 (1.5〜2.0倍)");
-  if (has("水") && has("氷")) reactions.push("💧❄️ 凍結反応 (氷共鳴会心UP)");
+  const lunarCount = members.filter(m => m.lunar).length;
+  const hexCount = members.filter(m => HEX_CHARS.includes(m.n)).length;
+  const hasLunar = lunarCount >= 1;
+  const isFullMoon = lunarCount >= 2;
+  const hasHex = hexCount >= 2;
+
+  let reactions = [];
+  if (has("雷") && has("水")) reactions.push(hasLunar ? "⚡💧 月感電反応" : "⚡💧 感電反応");
+  if (has("草") && has("水") && has("雷")) reactions.push(hasLunar ? "🌿💧⚡ 月開花＋超開花" : "🌿💧⚡ 超開花＋激化");
+  else if (has("草") && has("水") && has("炎")) reactions.push("🌿💧🔥 烈開花＋燃焼");
+  else if (has("草") && has("水")) reactions.push(hasLunar ? "🌿💧 月開花反応" : "🌿💧 開花反応");
+  if (has("草") && has("雷")) reactions.push("🌿⚡ 原激化・超激化");
+  if (has("炎") && has("水")) reactions.push("🔥💧 蒸発反応");
+  if (has("炎") && has("氷")) reactions.push("🔥❄️ 溶解反応");
+  if (has("水") && has("氷")) reactions.push("💧❄️ 凍結反応");
   if (has("雷") && has("炎")) reactions.push("⚡🔥 過負荷反応");
   if (has("雷") && has("氷")) reactions.push("⚡❄️ 超電導反応");
-  if (has("風") && (has("炎")||has("水")||has("雷")||has("氷"))) reactions.push("🌪️ 拡散反応 (翠緑耐性-40%)");
-  if (has("岩") && (has("炎")||has("水")||has("雷")||has("氷"))) reactions.push(hasLunar ? "🪨✨ 月結晶反応 (ルナ結晶追撃)" : "🪨 結晶反応 (岩共鳴強化)");
-  if (!reactions.length) reactions.push("単元素・物理主体 (共鳴バフ)");
+  if (has("風") && (has("炎")||has("水")||has("雷")||has("氷"))) reactions.push("🌪️ 拡散反応");
+  if (has("岩") && (has("炎")||has("水")||has("雷")||has("氷"))) reactions.push(hasLunar ? "🪨✨ 月結晶反応" : "🪨 結晶反応");
+  if (!reactions.length) reactions.push("単元素・物理主体");
 
-  document.getElementById('auto-reaction-box').innerHTML = `✨ 自動検出されたパーティ反応: <strong style="color:var(--primary-dark);">${reactions.join(' ＋ ')}</strong>`;
-  return { members, reactions, hasLunar };
+  let specialTags = [];
+  if (lunarCount === 1) specialTags.push("🌙 月兆・初照 (ルナ反応解禁)");
+  if (lunarCount >= 2) specialTags.push("🌕 月兆・満照 (2人以上・追加天賦全開)");
+  if (hasHex) specialTags.push("🔮 魔導・秘儀発動 (モンド魔導2人以上)");
+
+  const spHtml = specialTags.length ? '<br><span style="color:#7c3aed;font-weight:800;">' + specialTags.join(' ／ ') + '</span>' : '';
+  document.getElementById('auto-reaction-box').innerHTML = '✨ 自動検出されたパーティ反応: <strong style="color:var(--primary-dark);">' + reactions.join(' ＋ ') + '</strong>' + spHtml;
+  return { members, reactions, hasLunar, isFullMoon, hasHex };
 }
 
+
 function calcTeamDPS() {
-  const { members, reactions, hasLunar } = predictAllReactions();
+  const { members, reactions, hasLunar, isFullMoon, hasHex } = predictAllReactions();
   const elv = parseInt(document.getElementById('dps-elv').value) || 100;
   const sec = parseFloat(document.getElementById('dps-sec').value) || 20;
   const defMult = 190 / (190 + elv + 100);
 
   let teamDmgBuff = 35, teamAtkFlat = 0, teamAtkPct = 0, teamEmBuff = 0, totalShred = 0;
+  if (isFullMoon) { teamDmgBuff += 25; teamEmBuff += 120; totalShred += 10; }
+  else if (hasLunar) { teamDmgBuff += 12; teamEmBuff += 60; }
+  if (hasHex) { teamDmgBuff += 28; teamAtkPct += 20; teamEmBuff += 80; }
+
   members.forEach((m, i) => {
     const c = parseInt(document.getElementById('pc' + i).value) || 0;
     const cBoost = c >= 2 ? 1.15 : 1.0;
@@ -902,18 +920,17 @@ function calcTeamDPS() {
     let rawSt = parseFloat(document.getElementById('pst' + i).value) || 1800;
     let stBonusPct = m.stat === 'atk' ? (teamAtkPct + (wObj.atk || 0) * rScale) : m.stat === 'hp' ? ((wObj.hp || 0) * rScale) : ((wObj.def || 0) * rScale);
     let st = rawSt * (1 + stBonusPct / 100) + (m.stat === 'atk' ? teamAtkFlat : 0);
-    // HP参照キャラは天賦倍率換算のため攻撃力スケール（約1/15）に正規化
     let atkEq = m.stat === 'hp' ? (st * 0.068) : m.stat === 'def' ? (st * 0.85) : st;
 
     let em = (parseFloat(document.getElementById('pem' + i).value) || 0) + teamEmBuff + ((wObj.em || 0) * rScale);
     let cr = Math.min(100, (parseFloat(document.getElementById('pcr' + i).value) || 50) + ((wObj.cr || 0) * rScale) + (reactions.some(r => r.includes("凍結")) ? 15 : 0)) / 100;
-    let cd = ((parseFloat(document.getElementById('pcd' + i).value) || 100) + ((wObj.cd || 0) * rScale)) / 100;
+    let cd = ((parseFloat(document.getElementById('pcd' + i).value) || 100) + ((wObj.cd || 0) * rScale) + (isFullMoon && m.lunar ? 30 : 0)) / 100;
 
     const roleWeight = i === 0 ? 0.52 : 0.24;
     const motion = (((i === 0 ? m.na * 0.85 : m.na * 0.1) + m.sk + m.br) * roleWeight) * lvScale * constMult;
     const critMult = 1 + (cr * cd);
     const dmgBonusMult = 1 + ((teamDmgBuff * 0.5 + (wObj.dmg || 0) * rScale) / 100);
-    const reactWeapMult = 1 + (((wObj.react || 0) * rScale) / 100);
+    const reactWeapMult = 1 + (((wObj.react || 0) * rScale) / 100) * (isFullMoon ? 1.25 : 1.0);
 
     let reactAdd = 0;
     const emAmp = 1 + (2.78 * em) / (em + 1400);
@@ -922,9 +939,9 @@ function calcTeamDPS() {
     if (reactions.some(r => r.includes("蒸発") || r.includes("溶解")) && (m.e === "炎" || m.e === "水" || m.e === "氷")) ampMult = 1 + (0.35 * emAmp * reactWeapMult);
     if (reactions.some(r => r.includes("激化")) && (m.e === "雷" || m.e === "草")) reactAdd += 1447 * 1.25 * emTrans * critMult * dmgBonusMult * 5 * reactWeapMult;
     if (reactions.some(r => r.includes("超開花") || r.includes("烈開花"))) reactAdd += 1447 * 3.0 * emTrans * (hasLunar ? critMult : 1.0) * 3 * reactWeapMult;
-    if (reactions.some(r => r.includes("月感電")) && (m.e === "雷" || m.e === "水")) reactAdd += (atkEq * 0.65 + 1447 * 1.8 * emTrans) * critMult * 4 * reactWeapMult;
+    if (reactions.some(r => r.includes("月感電")) && (m.e === "雷" || m.e === "水")) reactAdd += (atkEq * (isFullMoon ? 0.85 : 0.65) + 1447 * 1.8 * emTrans) * critMult * 4 * reactWeapMult;
     else if (reactions.some(r => r.includes("感電")) && (m.e === "雷" || m.e === "水")) reactAdd += 1447 * 2.0 * emTrans * 3 * reactWeapMult;
-    if (reactions.some(r => r.includes("月結晶")) && m.e === "岩") reactAdd += atkEq * 0.85 * critMult * 4 * reactWeapMult;
+    if (reactions.some(r => r.includes("月結晶")) && m.e === "岩") reactAdd += atkEq * (isFullMoon ? 1.1 : 0.85) * critMult * 4 * reactWeapMult;
 
     const charDmg = ((atkEq * (motion / 100) * dmgBonusMult * critMult * ampMult) + reactAdd) * defMult * resMult * (sec / 20);
     totalTeamDmg += charDmg;
