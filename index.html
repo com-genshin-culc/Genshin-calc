@@ -972,6 +972,287 @@ initCalDates();
 calcPrimo();
 setGachaMode(document.querySelector('#gacha-type-pills .pill'));
 initPartyUI();
+  // === 2段階武器選択＆全武器天賦データ ===
+const WEAPON_TYPES = { sword:"🗡️ 片手剣", claymore:"🪓 両手剣", bow:"🏹 弓", polearm:"🔱 長柄武器", catalyst:"📕 法器" };
+
+const DPS_WEAPONS_DB = [
+  // 片手剣
+  { t:"sword", id:"sw_absolution", name:"赦罪 (★5)", dmg:48, cd:20, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_mistsplitter", name:"霧切の廻光 (★5)", dmg:40, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_splendor", name:"静水流転の輝き (★5)", dmg:24, cd:0, cr:0, atk:0, hp:28, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_uraku", name:"有楽御簾切 (★5)", dmg:40, cd:0, cr:0, atk:0, hp:0, def:20, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_peak", name:"岩峰を巡る歌 (★5)", dmg:16, cd:0, cr:0, atk:0, hp:0, def:16, em:0, react:0, teamDmg:25, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_haran", name:"波乱月白経津 (★5)", dmg:52, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_jade", name:"磐岩結緑 (★5)", dmg:0, cd:0, cr:0, atk:28, hp:20, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_foliar", name:"萃光の裁葉 (★5)", dmg:36, cd:0, cr:4, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_freedom", name:"蒼古なる自由への誓い (★5)", dmg:10, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:16, teamAtk:20, teamEm:0 },
+  { t:"sword", id:"sw_key", name:"聖顕の鍵 (★5)", dmg:0, cd:0, cr:0, atk:0, hp:20, def:0, em:180, react:0, teamDmg:0, teamAtk:0, teamEm:120 },
+  { t:"sword", id:"sw_light_star", name:"蒼耀 (★5)", dmg:0, cd:40, cr:0, atk:48, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_seven", name:"塵と光の七つの誓約 (★5)", dmg:24, cd:0, cr:0, atk:0, hp:0, def:0, em:120, react:32, teamDmg:0, teamAtk:0, teamEm:60 },
+  { t:"sword", id:"sw_aquila", name:"風鷹剣 / 天空の刃 / 斬山の刃 (★5)", dmg:10, cd:0, cr:2, atk:25, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_wolf_fang", name:"狼牙 / 黒剣 (★4)", dmg:26, cd:0, cr:6, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_serene", name:"静謐の笛 / 月紡ぎの曙光 / 導炎の源 (★4)", dmg:22, cd:0, cr:0, atk:18, hp:0, def:0, em:70, react:18, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_std4", name:"汎用★4片手剣 (西風/祭礼/海淵/黎明)", dmg:14, cd:0, cr:6, atk:14, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+
+  // 両手剣
+  { t:"claymore", id:"cl_spring", name:"春の水 (★5 / ダニカ餅)", dmg:36, cd:24, cr:0, atk:20, hp:0, def:0, em:0, react:28, teamDmg:16, teamAtk:15, teamEm:0 },
+  { t:"claymore", id:"cl_thousand", name:"千烈なる陽炎 (★5)", dmg:20, cd:35, cr:0, atk:49, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_verdict", name:"裁断 (★5)", dmg:36, cd:0, cr:0, atk:20, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_fang", name:"山の王の長牙 (★5)", dmg:60, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_beacon", name:"葦海の標 (★5)", dmg:0, cd:0, cr:0, atk:40, hp:32, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_redhorn", name:"赤角石塵滅砕 (★5)", dmg:32, cd:0, cr:0, atk:0, hp:0, def:28, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_wgs", name:"狼の末路 / 松韻の響く頃 / 無工の剣 (★5)", dmg:0, cd:0, cr:0, atk:25, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:30, teamEm:0 },
+  { t:"claymore", id:"cl_serpent", name:"螭龍の剣 / 話死格闘棒 (★4)", dmg:24, cd:0, cr:0, atk:10, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_masterkey", name:"万能の鍵 / マカイラ / 覇王魔剣 (★4)", dmg:16, cd:0, cr:0, atk:24, hp:0, def:0, em:80, react:12, teamDmg:0, teamAtk:10, teamEm:0 },
+  { t:"claymore", id:"cl_fav_cl", name:"汎用★4両手剣 (西風/祭礼/タイダル)", dmg:12, cd:0, cr:0, atk:12, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+
+    // 弓
+  { t:"bow", id:"bw_silver", name:"白銀の夜明け (★5 / アナスターシャ餅)", dmg:48, cd:32, cr:0, atk:24, hp:0, def:0, em:100, react:36, teamDmg:24, teamAtk:0, teamEm:80 },
+  { t:"bow", id:"bw_frost", name:"霜契の金枝 (★5)", dmg:36, cd:20, cr:0, atk:0, hp:0, def:0, em:140, react:32, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_vulture", name:"星鷲の紅き羽 (★5)", dmg:48, cd:0, cr:0, atk:24, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_magic", name:"始まりの大魔術 (★5)", dmg:32, cd:0, cr:0, atk:48, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_aqua", name:"若水 (★5)", dmg:20, cd:0, cr:0, atk:0, hp:16, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_hunter", name:"狩人の道 (★5)", dmg:12, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_polar", name:"冬極の白星 / 飛雷の鳴弦 (★5)", dmg:26, cd:0, cr:0, atk:34, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_elegy", name:"終焉を嘆く詩 (★5)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:60, react:0, teamDmg:0, teamAtk:20, teamEm:100 },
+  { t:"bow", id:"bw_amos", name:"アモスの弓 / 天空の翼 / 白雨心弦 (★5)", dmg:26, cd:10, cr:0, atk:0, hp:20, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_snare", name:"羅網の針 / 風に遊ぶ弦 / 霜雪の契 (★4)", dmg:24, cd:0, cr:0, atk:16, hp:0, def:0, em:80, react:20, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_std4", name:"汎用★4弓 (絶弦/烈陽の嗣/花飾り/西風)", dmg:24, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+
+  // 長柄武器
+  { t:"polearm", id:"pl_blood", name:"血染めの荒れ地 (★5)", dmg:36, cd:20, cr:0, atk:20, hp:0, def:0, em:120, react:28, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_lumidouce", name:"ルミドゥースの挽歌 (★5)", dmg:36, cd:0, cr:0, atk:15, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_crimson", name:"赤月のシルエット (★5)", dmg:36, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_homa", name:"護摩の杖 (★5)", dmg:0, cd:0, cr:0, atk:32, hp:20, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_engulfing", name:"草薙の稲光 (★5)", dmg:0, cd:0, cr:0, atk:56, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_scarlet", name:"赤砂の杖 (★5)", dmg:0, cd:0, cr:0, atk:45, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_pjws", name:"和璞鳶 / 息災 / 破天の槍 / 天空の脊 (★5)", dmg:10, cd:0, cr:4, atk:30, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_shovel", name:"金掘りのシャベル / 聖祭者の輝杖 (★4)", dmg:24, cd:0, cr:0, atk:16, hp:0, def:0, em:80, react:24, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_std4", name:"汎用★4長柄 (「漁獲」/死闘/フィヨルド/西風)", dmg:20, cd:0, cr:6, atk:10, hp:0, def:0, em:60, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+
+  // 法器
+  { t:"catalyst", id:"ct_nightweaver", name:"夜を紡ぐ天鏡 (★5)", dmg:36, cd:0, cr:0, atk:0, hp:0, def:0, em:180, react:36, teamDmg:0, teamAtk:0, teamEm:80 },
+  { t:"catalyst", id:"ct_curtain", name:"帷の夜曲 (★5)", dmg:40, cd:24, cr:0, atk:20, hp:0, def:0, em:120, react:28, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_starcaller", name:"祭星者の眺め (★5)", dmg:28, cd:0, cr:0, atk:0, hp:0, def:0, em:100, react:0, teamDmg:28, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_surf", name:"サーフィンタイム (★5)", dmg:48, cd:0, cr:0, atk:0, hp:20, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_tome", name:"久遠流転の大典 / 金流の監視者 (★5)", dmg:42, cd:0, cr:0, atk:10, hp:10, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_crane", name:"鶴鳴の余韻 / 千夜に浮かぶ夢 (★5)", dmg:28, cd:0, cr:0, atk:0, hp:0, def:0, em:60, react:0, teamDmg:18, teamAtk:0, teamEm:30 },
+  { t:"catalyst", id:"ct_kagura", name:"神楽の真意 / トゥライトゥーラ / 四風原典 (★5)", dmg:40, cd:0, cr:0, atk:10, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_nod_cat", name:"烏髄の孤灯 / 霜辰 / 天光のリュート (★4)", dmg:24, cd:0, cr:0, atk:16, hp:0, def:0, em:100, react:20, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_widsith", name:"流浪楽章 / 匣中日月 / ヤシュチェの環 (★4)", dmg:30, cd:0, cr:0, atk:15, hp:0, def:0, em:60, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_ttds", name:"龍殺しの英傑譚 (★3 / 攻撃+48%バフ) / 金珀", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:48, teamEm:0 }
+
+  // === 🗡️ 片手剣 追加網羅 ===
+  { t:"sword", id:"sw_azurelight", name:"蒼耀 (★5)", dmg:0, cd:40, cr:0, atk:48, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_light_foliar", name:"萃光の裁葉 (★5)", dmg:36, cd:0, cr:4, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_summit_shaper", name:"斬山の刃 (★5)", dmg:0, cd:0, cr:0, atk:40, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_skyward_blade", name:"天空の刃 (★5)", dmg:10, cd:0, cr:4, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_aquila_favonia", name:"風鷹剣 (★5)", dmg:0, cd:0, cr:0, atk:20, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_calamity_eshu", name:"厄水の災い (★4)", dmg:20, cd:0, cr:8, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_sturdy_bone", name:"頑強なる骨 (★4)", dmg:32, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_flute_ezpitzal", name:"エズピツァルの笛 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:32, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_dockhand", name:"船渠の剣 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:120, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_fleuve", name:"サーンドルの渡し守 (★4)", dmg:0, cd:0, cr:8, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_toukabou", name:"東花坊時雨 (★4)", dmg:16, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_xiphos", name:"サイフォスの月明かり (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_kagotsurube", name:"籠釣瓶一心 (★4)", dmg:0, cd:0, cr:0, atk:15, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_amenoma", name:"天目影打 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_alley_flash", name:"ダークアレイの閃光 (★4)", dmg:12, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_lions_roar", name:"匣中龍吟 (★4)", dmg:20, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_cinnabar", name:"シナバースピンドル (★4)", dmg:40, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"sword", id:"sw_salvation", name:"救済の剣 / 氷の吐息 (★4)", dmg:22, cd:0, cr:0, atk:18, hp:0, def:0, em:80, react:18, teamDmg:0, teamAtk:0, teamEm:0 },
+
+  // === 🪓 両手剣 追加網羅 ===
+  { t:"claymore", id:"cl_earth_shaker", name:"アースシェイカー (★4)", dmg:16, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_fruitful_hook", name:"実りの鉤爪 (★4)", dmg:16, cd:0, cr:16, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_portable_saw", name:"携帯型チェーンソー (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:120, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_mailed_flower", name:"鉄彩の花 (★4)", dmg:0, cd:0, cr:0, atk:12, hp:0, def:0, em:48, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_akuoumaru", name:"惡王丸 (★4)", dmg:40, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_luxurious", name:"銜玉の海皇 (★4)", dmg:24, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_rainslasher", name:"雨裁 (★4)", dmg:20, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_whiteblind", name:"白影の剣 (★4)", dmg:0, cd:0, cr:0, atk:24, hp:0, def:24, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"claymore", id:"cl_skyward_pride", name:"天空の傲 (★5)", dmg:8, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+
+  // === 🏹 弓 追加網羅 ===
+  { t:"bow", id:"bw_silvershower_h", name:"白雨心弦 (★5)", dmg:0, cd:0, cr:0, atk:0, hp:40, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_thundering_p", name:"飛雷の鳴弦 (★5)", dmg:40, cd:0, cr:0, atk:20, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_polar_star", name:"冬極の白星 (★5)", dmg:12, cd:0, cr:0, atk:48, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_skyward_harp", name:"天空の翼 (★5)", dmg:0, cd:20, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_flower_wreathed", name:"花飾りの羽 (★4)", dmg:36, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_chain_breaker", name:"チェーンブレイカー (★4)", dmg:0, cd:0, cr:0, atk:14, hp:0, def:0, em:24, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_cloudforged", name:"築雲 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:80, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_range_gauge", name:"レンジゲージ (★4)", dmg:21, cd:0, cr:0, atk:9, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_song_stillness", name:"静寂の唄 (★4)", dmg:16, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_ibis_piercer", name:"トキの嘴 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:80, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_mouun", name:"曚雲の月 (★4)", dmg:40, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_rust", name:"弓蔵 (★4)", dmg:40, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"bow", id:"bw_alley_hunter", name:"ダークアレイの狩人 (★4)", dmg:20, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+
+  // === 🔱 長柄武器 追加網羅 ===
+  { t:"polearm", id:"pl_symphonist", name:"香りのシンフォニスト (★5 / エスコフィエ餅)", dmg:0, cd:0, cr:0, atk:32, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:32, teamEm:0 },
+  { t:"polearm", id:"pl_calamity_q", name:"息災 (★5)", dmg:12, cd:0, cr:0, atk:38, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_vortex_v", name:"破天の槍 (★5)", dmg:0, cd:0, cr:0, atk:40, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_skyward_sp", name:"天空の脊 (★5)", dmg:0, cd:0, cr:8, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_tamayuratei", name:"玉響停の御噺 (★4)", dmg:0, cd:0, cr:0, atk:20, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_mountain_br", name:"虹の行方 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:16, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_footprint", name:"星鎌・試作 / 喜多院十文字槍 (★4)", dmg:16, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_dialogues", name:"砂中の賢者たちの問答 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_prospector", name:"プロスペクタードリル (★4)", dmg:12, cd:0, cr:0, atk:9, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_ballad", name:"フィヨルドの歌 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:120, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_missiv", name:"風信の矛 (★4)", dmg:0, cd:0, cr:0, atk:12, hp:0, def:0, em:48, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_wavebreaker", name:"斬波のひれ長 (★4)", dmg:40, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_dragon_bane", name:"匣中滅龍 (★4)", dmg:20, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_lithic", name:"千岩長槍 (★4)", dmg:0, cd:0, cr:12, atk:28, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"polearm", id:"pl_deathmatch", name:"死闘の槍 (★4)", dmg:0, cd:0, cr:0, atk:24, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+
+  // === 📕 法器 追加網羅 ===
+  { t:"catalyst", id:"ct_vivid", name:"ヴィヴィッド・ notions (★5 / ヴァレサ餅)", dmg:0, cd:44, cr:0, atk:28, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_sunny", name:"寝正月の初晴 (★5 / 瑞希餅)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:240, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_cashflow_s", name:"金流の監視者 (★5)", dmg:42, cd:0, cr:0, atk:16, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_jadefall", name:"碧落の瓏 (★5)", dmg:12, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_tulaytullah_r", name:"トゥライトゥーラの記憶 (★5)", dmg:48, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_thousand_d", name:"千夜に浮かぶ夢 (★5)", dmg:30, cd:0, cr:0, atk:0, hp:0, def:0, em:96, react:0, teamDmg:0, teamAtk:0, teamEm:40 },
+  { t:"catalyst", id:"ct_memory_dust", name:"浮世の錠 (★5)", dmg:0, cd:0, cr:0, atk:40, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_skyward_atlas", name:"天空の巻 (★5)", dmg:12, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_waveriding", name:"波乗りの旋回 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:32, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_ash_graven", name:"蒼紋の角杯 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_ballad_bound", name:"果てなき紺碧の唄 (★4)", dmg:14, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_sacrificial_j", name:"祭礼の断片 / 彷徨える星 (★4)", dmg:0, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:18, teamEm:0 },
+  { t:"catalyst", id:"ct_hakushin", name:"白辰の輪 / 金珀・試作 (★4)", dmg:10, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:10, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_solar_pearl", name:"匣中日月 (★4)", dmg:20, cd:0, cr:0, atk:0, hp:0, def:0, em:0, react:0, teamDmg:0, teamAtk:0, teamEm:0 },
+  { t:"catalyst", id:"ct_chest_sword", name:"胸中の劔 (★4)", dmg:20, cd:0, cr:0, atk:16, hp:0, def:0, em:80, react:18, teamDmg:0, teamAtk:0, teamEm:0 }
+];
+function onWeapTypeChange(idx, presetId) {
+  const wt = document.getElementById('pwt' + idx).value;
+  const list = DPS_WEAPONS_DB.filter(w => w.t === wt);
+  document.getElementById('pw' + idx).innerHTML = list.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+  if (presetId && list.some(w => w.id === presetId)) document.getElementById('pw' + idx).value = presetId;
+}
+
+function initPartyUI() {
+  const defaults = [
+    { e:"雷", n:"クロリンデ", wt:"sword", w:"sw_absolution", r:1, c:0, lv:10, st:2200, em:120, cr:75, cd:185 },
+    { e:"水", n:"コロンビーナ", wt:"catalyst", w:"ct_curtain", r:1, c:0, lv:10, st:36000, em:240, cr:70, cd:160 },
+    { e:"雷", n:"フィッシュル", wt:"bow", w:"bw_stringless", r:5, c:6, lv:10, st:2000, em:150, cr:70, cd:150 },
+    { e:"風", n:"楓原万葉", wt:"sword", w:"sw_freedom", r:1, c:0, lv:9, st:1500, em:950, cr:40, cd:90 }
+  ];
+  const elemOpts = Object.keys(ELEMS).map(k => `<option value="${k}">${ELEMS[k]}</option>`).join('');
+  const wtOpts = Object.keys(WEAPON_TYPES).map(k => `<option value="${k}">${WEAPON_TYPES[k]}</option>`).join('');
+  const refOpts = [1,2,3,4,5].map(r => `<option value="${r}">R${r}</option>`).join('');
+
+  document.getElementById('party-slots-grid').innerHTML = defaults.map((d, idx) => `
+    <div class="party-slot">
+      <div style="font-size:12px;font-weight:800;color:var(--primary-dark);margin-bottom:6px;">${idx===0?'👑 1枠目 (メイン)':'🤝 '+(idx+1)+'枠目 (サブ/サポ)'}</div>
+      <div class="g2" style="margin-bottom:6px;">
+        <div><label>元素</label><select id="pe${idx}" onchange="onPartyElem(${idx})">${elemOpts}</select></div>
+        <div><label>キャラ名</label><select id="pn${idx}" onchange="predictAllReactions()"></select></div>
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 3fr 1fr;gap:5px;margin-bottom:6px;">
+        <div><label>武器種</label><select id="pwt${idx}" onchange="onWeapTypeChange(${idx})">${wtOpts}</select></div>
+        <div><label>武器名 (固有天賦反映)</label><select id="pw${idx}"></select></div>
+        <div><label>精錬</label><select id="pr${idx}">${refOpts}</select></div>
+      </div>
+      <div class="g2" style="margin-bottom:6px;">
+        <div><label>凸数</label><select id="pc${idx}"><option value="0">無凸 (C0)</option><option value="1">1凸 (C1)</option><option value="2">2凸 (C2)</option><option value="3">3凸 (C3)</option><option value="4">4凸 (C4)</option><option value="5">5凸 (C5)</option><option value="6">完凸 (C6)</option></select></div>
+        <div><label>主力天賦Lv</label><select id="plv${idx}">${[1,6,8,9,10].map(l=>`<option value="${l}" ${l===d.lv?'selected':''}>Lv.${l}</option>`).join('')}</select></div>
+      </div>
+      <div class="g2">
+        <div><label>参照ステ(攻/HP/防)</label><input type="number" id="pst${idx}" value="${d.st}"></div>
+        <div><label>元素熟知</label><input type="number" id="pem${idx}" value="${d.em}"></div>
+        <div><label>会心率(%)</label><input type="number" id="pcr${idx}" value="${d.cr}"></div>
+        <div><label>会心ダメ(%)</label><input type="number" id="pcd${idx}" value="${d.cd}"></div>
+      </div>
+    </div>
+  `).join('');
+
+  defaults.forEach((d, idx) => {
+    document.getElementById('pe' + idx).value = d.e;
+    onPartyElem(idx, d.n);
+    document.getElementById('pwt' + idx).value = d.wt;
+    onWeapTypeChange(idx, d.w);
+    document.getElementById('pr' + idx).value = d.r;
+    document.getElementById('pc' + idx).value = d.c;
+  });
+  predictAllReactions();
+}
+function calcTeamDPS() {
+  const { members, reactions, hasLunar } = predictAllReactions();
+  const elv = parseInt(document.getElementById('dps-elv').value) || 100;
+  const sec = parseFloat(document.getElementById('dps-sec').value) || 20;
+  const defMult = 190 / (190 + elv + 100);
+
+  let teamDmgBuff = 45, teamAtkFlat = 0, teamAtkPct = 0, teamEmBuff = 0, totalShred = 0;
+  members.forEach((m, i) => {
+    const c = parseInt(document.getElementById('pc' + i).value) || 0;
+    const cBoost = c >= 2 ? 1.15 : 1.0;
+    teamDmgBuff += (m.buff.dmg || 0) * cBoost;
+    teamAtkFlat += (m.buff.atk || 0) * cBoost;
+    teamEmBuff += (m.buff.em || 0) * cBoost;
+    totalShred += (m.shred || 0);
+
+    const wObj = DPS_WEAPONS_DB.find(w => w.id === document.getElementById('pw' + i).value) || DPS_WEAPONS_DB[0];
+    const rScale = 1 + ((parseInt(document.getElementById('pr' + i).value) || 1) - 1) * 0.25;
+    teamDmgBuff += (wObj.teamDmg || 0) * rScale;
+    teamAtkPct += (wObj.teamAtk || 0) * rScale;
+    teamEmBuff += (wObj.teamEm || 0) * rScale;
+  });
+  if (members.some(m => m.e === "風")) totalShred += 40;
+  const baseRes = 0.10 - (totalShred / 100);
+  const resMult = baseRes < 0 ? 1 - (baseRes / 2) : 1 - baseRes;
+
+  let totalTeamDmg = 0;
+  let breakdown = [];
+
+  members.forEach((m, i) => {
+    const c = parseInt(document.getElementById('pc' + i).value) || 0;
+    const lv = parseInt(document.getElementById('plv' + i).value) || 9;
+    const effLv = lv + (c >= 3 ? 3 : 0);
+    const lvScale = 0.52 + (effLv * 0.048);
+    const constMult = m.cMod ? m.cMod[c] : 1.0;
+
+    const wObj = DPS_WEAPONS_DB.find(w => w.id === document.getElementById('pw' + i).value) || DPS_WEAPONS_DB[0];
+    const rVal = parseInt(document.getElementById('pr' + i).value) || 1;
+    const rScale = 1 + (rVal - 1) * 0.25;
+
+    let rawSt = parseFloat(document.getElementById('pst' + i).value) || 1800;
+    let stBonusPct = m.stat === 'atk' ? (teamAtkPct + (wObj.atk || 0) * rScale) : m.stat === 'hp' ? ((wObj.hp || 0) * rScale) : ((wObj.def || 0) * rScale);
+    let st = rawSt * (1 + stBonusPct / 100) + (m.stat === 'atk' ? teamAtkFlat : 0);
+
+    let em = (parseFloat(document.getElementById('pem' + i).value) || 0) + teamEmBuff + ((wObj.em || 0) * rScale);
+    let cr = Math.min(100, (parseFloat(document.getElementById('pcr' + i).value) || 50) + ((wObj.cr || 0) * rScale) + (reactions.some(r => r.includes("凍結")) ? 15 : 0)) / 100;
+    let cd = ((parseFloat(document.getElementById('pcd' + i).value) || 100) + ((wObj.cd || 0) * rScale)) / 100;
+
+    const motion = ((i === 0 ? m.na * 0.8 : m.na * 0.1) + m.sk + m.br) * lvScale * constMult;
+    const critMult = 1 + (cr * cd);
+    const dmgBonusMult = 1 + ((teamDmgBuff + (wObj.dmg || 0) * rScale) / 100);
+    const reactWeapMult = 1 + (((wObj.react || 0) * rScale) / 100);
+
+    let reactAdd = 0;
+    const emAmp = 1 + (2.78 * em) / (em + 1400);
+    const emTrans = 1 + (16 * em) / (em + 2000);
+    let ampMult = 1.0;
+    if (reactions.some(r => r.includes("蒸発") || r.includes("溶解")) && (m.e === "炎" || m.e === "水" || m.e === "氷")) ampMult = 1 + (0.35 * emAmp * reactWeapMult);
+    if (reactions.some(r => r.includes("激化")) && (m.e === "雷" || m.e === "草")) reactAdd += 1447 * 1.25 * emTrans * critMult * dmgBonusMult * 10 * reactWeapMult;
+    if (reactions.some(r => r.includes("超開花") || r.includes("烈開花"))) reactAdd += 1447 * 3.0 * emTrans * (hasLunar ? critMult : 1.0) * 6 * reactWeapMult;
+    if (reactions.some(r => r.includes("月感電"))) reactAdd += (st * 1.8 + 1447 * 2.2 * emTrans) * critMult * dmgBonusMult * 8 * reactWeapMult;
+    else if (reactions.some(r => r.includes("感電")) && (m.e === "雷" || m.e === "水")) reactAdd += 1447 * 2.0 * emTrans * 5 * reactWeapMult;
+    if (reactions.some(r => r.includes("月結晶")) && m.e === "岩") reactAdd += st * 2.4 * critMult * dmgBonusMult * 6 * reactWeapMult;
+
+    const charDmg = ((st * (motion / 100) * dmgBonusMult * critMult * ampMult) + reactAdd) * defMult * resMult * (sec / 20);
+    totalTeamDmg += charDmg;
+    breakdown.push(`${m.n}(C${c}/R${rVal}): 約${Math.round(charDmg / sec).toLocaleString()}/秒`);
+  });
+
+  const out = document.getElementById('dps-out');
+  out.style.display = "block";
+  out.innerHTML = `
+    <div style="font-size:15px;margin-bottom:6px;">推定パーティ合計DPS: <strong style="font-size:23px;color:var(--primary-dark);">${Math.round(totalTeamDmg / sec).toLocaleString()}</strong> /秒</div>
+    <div class="row-item"><span>内訳 (${sec}秒ローテ・武器固有天賦反映)</span><span style="text-align:right;font-size:12px;">${breakdown.join('<br>')}</span></div>
+    <div class="row-item"><span>適用バフ / 耐性ダウン</span><span>ダメバフ+${Math.round(teamDmgBuff)}% / 熟知+${Math.round(teamEmBuff)} / 耐性-${totalShred}%</span></div>
+  `;
+}
+
+initPartyUI();
 </script>
 </body>
 </html>
