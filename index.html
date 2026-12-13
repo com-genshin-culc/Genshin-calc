@@ -260,3 +260,51 @@ function sendEventGems() {
 function selectBanner(btn) { document.querySelectorAll('#banner-btns .pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentBanner = btn.dataset.type; }
 function updatePullCount() { const t = Math.floor((parseInt(document.getElementById('g-gems').value)||0)/160) + (parseInt(document.getElementById('g-fates').value)||0); document.getElementById('total-pulls-disp').textContent = t; return t; }
 function runGachaSim() {
+  const pulls = updatePullCount(), sp = parseInt(document.getElementById('g-pity').value)||0, tgt = parseInt(document.getElementById('g-target').value)||1, sg = document.getElementById('g-guaranteed').checked, ss = parseInt(document.getElementById('g-loss-streak').value)||0;
+  if (pulls <= 0) return alert("原石または紡がれた運命を入力してください");
+  let ok = 0; const mp = currentBanner==='weapon'?80:90, soft = currentBanner==='weapon'?63:74, br = currentBanner==='weapon'?0.007:0.006;
+  for (let t=0; t<10000; t++) {
+    let p = sp, g = sg, st = ss, got = 0;
+    for (let i=0; i<pulls; i++) {
+      p++; let r = p>=mp ? 1 : p>=soft ? br + (p-soft+1)*(currentBanner==='weapon'?0.07:0.06) : br;
+      if (Math.random() < r) {
+        p = 0;
+        if (g) { got++; g = false; }
+        else {
+          let wr = currentBanner==='weapon'?0.375 : (st>=3?1 : st===2?0.75 : 0.5);
+          if (Math.random() < wr) { got++; st = 0; } else { g = true; st++; }
+        }
+        if (got >= tgt) break;
+      }
+    }
+    if (got >= tgt) ok++;
+  }
+  const box = document.getElementById('gacha-result'); box.style.display = 'block';
+  box.innerHTML = `<div style="font-size:16px;">目標達成確率: <strong style="color:var(--accent); font-size:22px;">${(ok/100).toFixed(1)}%</strong></div><div class="stat-row"><span>試行回数</span><span>${pulls} 連 (天井:${sp})</span></div>`;
+}
+
+function selectEnemyLv(btn) { document.querySelectorAll('#enemy-lv-btns .pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentEnemyLv = parseInt(btn.dataset.lv); }
+function calcDPS() {
+  const atk = parseFloat(document.getElementById('dps-atk').value)||2000, sc = parseFloat(document.getElementById('dps-art-score').value)||150, rot = parseFloat(document.getElementById('dps-rot').value)||20, tm = document.getElementById('dps-team').value;
+  const def = 190 / (190 + currentEnemyLv + 100), crit = 1 + (sc * 0.0085), mult = tm==='vaporize'?1.45 : tm==='aggravate'?1.38 : tm==='freeze'?1.32 : 1.35;
+  const tot = atk * 28.0 * 1.6 * crit * mult * def * 0.9 * (rot / 20);
+  const box = document.getElementById('dps-result'); box.style.display = 'block';
+  box.innerHTML = `<div style="font-size:16px;">推定DPS: <strong style="color:var(--accent); font-size:22px;">${Math.round(tot/rot).toLocaleString()}</strong> /秒</div><div class="stat-row"><span>1ローテ総ダメージ</span><span>約 ${Math.round(tot).toLocaleString()}</span></div>`;
+}
+
+function submitFeedback() {
+  const txt = document.getElementById('fb-text').value.trim(); if (!txt) return alert("内容を入力してください");
+  feedbacks.unshift({ text: txt, date: new Date().toLocaleString('ja-JP') }); localStorage.setItem('gc_feedbacks', JSON.stringify(feedbacks));
+  document.getElementById('fb-text').value = ""; renderFeedbacks(); alert("送信しました");
+}
+function toggleAdmin() { if (document.getElementById('admin-pass').value === "6340") { isAdminOpen = !isAdminOpen; renderFeedbacks(); } else alert("パスワードが違います (初期: 6340)"); }
+function renderFeedbacks() {
+  const l = document.getElementById('fb-list');
+  if (!isAdminOpen) { l.innerHTML = `<div class="sub-note">現在 ${feedbacks.length} 件保存されています。</div>`; return; }
+  l.innerHTML = feedbacks.length ? feedbacks.map((f,i)=>`<div class="msg-item"><div class="msg-meta"><span>#${feedbacks.length-i}</span><span>${f.date}</span></div><div>${f.text.replace(/</g,"&lt;")}</div></div>`).join('') : `<div class="sub-note">意見はありません。</div>`;
+}
+
+initArtifacts(); refreshCharSelects(); calcResin(); renderFeedbacks();
+</script>
+</body>
+</html>
