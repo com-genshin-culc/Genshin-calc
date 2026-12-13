@@ -5,502 +5,482 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Genshin Culculator</title>
 <style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --sub: #f8fafc;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #cbd5e1;
-    --primary: #3b82f6;
-    --primary-dark: #2563eb;
-    --accent: #0f172a;
-    --green: #10b981;
-    --amber: #f59e0b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; max-width: 860px; margin: 0 auto; }
-  
-  /* ヘッダー＆GCロゴ */
-  header { display: flex; align-items: center; gap: 12px; background: var(--card); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
-  .gc-logo { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #334155, #0f172a); color: #fff; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; letter-spacing: -0.5px; box-shadow: 0 2px 6px rgba(15,23,42,0.2); flex-shrink: 0; }
-  .header-title h1 { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.3px; }
-  .header-title span { font-size: 11px; color: var(--muted); display: block; }
-
-  /* タブ */
-  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
-  .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: 0.15s; }
-  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-  /* カード・汎用 */
-  .section { display: none; }
-  .section.active { display: block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
-  .card h2 { font-size: 16px; font-weight: 800; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
-  .card h3 { font-size: 14px; font-weight: 700; color: var(--text); margin: 12px 0 8px; }
-  .note { font-size: 12px; color: var(--muted); margin-top: 8px; background: var(--sub); padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
-
-  /* ボタン・フォーム */
-  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .pill { background: var(--sub); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn { background: var(--accent); color: #fff; border: none; padding: 11px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px; }
-  .btn.blue { background: var(--primary); }
-  .btn.sub { background: #e2e8f0; color: var(--text); }
-  .btn.sm { width: auto; padding: 7px 12px; font-size: 12px; margin-top: 0; }
-
-  input, select, textarea { background: var(--sub); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; width: 100%; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
-  input[type="number"] { text-align: right; }
-  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-  .check-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); }
-
-  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  @media (max-width: 520px) { .g3 { grid-template-columns: 1fr 1fr; } }
-
-  /* 聖遺物テーブル */
-  .art-tbl { width: 100%; border-collapse: collapse; margin-top: 6px; }
-  .art-tbl th { font-size: 12px; color: var(--muted); padding-bottom: 6px; text-align: center; }
-  .art-tbl td { padding: 4px 3px; text-align: center; }
-  .art-tbl td:first-child { text-align: left; font-weight: 700; font-size: 13px; white-space: nowrap; }
-  .sc-cell { font-weight: 800; color: var(--primary-dark); font-size: 14px; min-width: 48px; }
-  .total-bar { display: flex; justify-content: space-between; align-items: center; background: var(--sub); border: 2px solid var(--border); padding: 12px 16px; border-radius: 12px; margin-top: 12px; }
-  .total-num { font-size: 26px; font-weight: 900; color: var(--accent); }
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #e2e8f0; color: var(--accent); }
-
-  /* 結果表示ボックス */
-  .res-box { background: var(--sub); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; }
-  .row-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--border); }
-  .row-item:last-child { border-bottom: none; }
-
-  /* 意見箱 */
-  .fb-card { background: var(--sub); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
-  .fb-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-  .fb-reply { margin-top: 6px; padding: 6px 8px; background: #e0f2fe; border-radius: 6px; color: #0369a1; font-size: 12px; font-weight: 600; }
+  :root { --bg:#f1f5f9; --card:#ffffff; --sub:#f8fafc; --text:#1e293b; --muted:#64748b; --border:#cbd5e1; --primary:#3b82f6; --primary-dark:#2563eb; --accent:#0f172a; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif; }
+  body { background:var(--bg); color:var(--text); padding:12px; line-height:1.5; max-width:920px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:12px; background:var(--card); padding:12px 16px; border-radius:14px; border:1px solid var(--border); margin-bottom:12px; }
+  .gc-logo { width:42px; height:42px; border-radius:11px; background:linear-gradient(135deg,#334155,#0f172a); color:#fff; font-weight:900; font-size:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .header-title h1 { font-size:20px; font-weight:800; color:var(--accent); }
+  .header-title span { font-size:11px; color:var(--muted); display:block; }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:12px; }
+  .tab-btn { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:9px 14px; border-radius:10px; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; }
+  .tab-btn.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .section { display:none; }
+  .section.active { display:block; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:16px; font-weight:800; color:var(--accent); margin-bottom:12px; border-bottom:1px solid #e2e8f0; padding-bottom:8px; }
+  .card h3 { font-size:14px; font-weight:700; color:var(--text); margin:14px 0 8px; }
+  .note { font-size:12px; color:var(--muted); margin-top:8px; background:var(--sub); padding:8px 10px; border-radius:8px; border:1px solid #e2e8f0; }
+  .pill-group { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .pill { background:var(--sub); color:var(--text); border:1px solid var(--border); padding:7px 12px; border-radius:20px; font-size:13px; font-weight:600; cursor:pointer; }
+  .pill.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+  .btn { background:var(--accent); color:#fff; border:none; padding:11px 16px; border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; width:100%; margin-top:8px; }
+  .btn.blue { background:var(--primary); }
+  .btn.sub { background:#e2e8f0; color:var(--text); }
+  .btn.danger { background:#fee2e2; color:#b91c1c; }
+  .btn.sm { width:auto; padding:6px 11px; font-size:12px; margin-top:0; }
+  input, select, textarea { background:var(--sub); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 9px; font-size:13px; width:100%; }
+  input[type="number"] { text-align:right; }
+  label { display:block; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:3px; }
+  .check-box { display:flex; align-items:center; gap:8px; background:var(--sub); border:1px solid var(--border); padding:10px 12px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; }
+  .check-box input[type="checkbox"] { width:18px; height:18px; accent-color:var(--primary); flex-shrink:0; }
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .g4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; }
+  @media (max-width:560px) { .g3,.g4 { grid-template-columns:1fr 1fr; } }
+  .art-tbl { width:100%; border-collapse:collapse; margin-top:6px; }
+  .art-tbl th { font-size:12px; color:var(--muted); padding-bottom:6px; text-align:center; }
+  .art-tbl td { padding:4px 3px; text-align:center; }
+  .art-tbl td:first-child { text-align:left; font-weight:700; font-size:13px; white-space:nowrap; }
+  .sc-cell { font-weight:800; color:var(--primary-dark); font-size:14px; min-width:48px; }
+  .total-bar { display:flex; justify-content:space-between; align-items:center; background:var(--sub); border:2px solid var(--border); padding:12px 16px; border-radius:12px; margin-top:12px; }
+  .total-num { font-size:26px; font-weight:900; color:var(--accent); }
+  .badge { display:inline-block; padding:3px 9px; border-radius:6px; font-size:12px; font-weight:700; background:#e2e8f0; color:var(--accent); }
+  .res-box { background:var(--sub); border:1px solid var(--border); border-left:4px solid var(--primary); border-radius:10px; padding:12px; margin-top:10px; font-size:13px; }
+  .row-item { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed var(--border); gap:8px; }
+  .row-item:last-child { border-bottom:none; }
+  .build-slot { background:var(--sub); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .slot-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .synth-box { background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:9px; margin-top:8px; }
+  .synth-title { font-size:12px; font-weight:800; color:var(--primary-dark); margin-bottom:6px; }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:8px; }
+  .cal-dow { text-align:center; font-size:11px; font-weight:800; color:var(--muted); padding:4px 0; }
+  .cal-cell { background:var(--sub); border:1px solid var(--border); border-radius:8px; padding:5px 4px; min-height:76px; font-size:10px; display:flex; flex-direction:column; gap:2px; }
+  .cal-date { font-weight:800; font-size:11px; color:var(--accent); border-bottom:1px solid #e2e8f0; padding-bottom:2px; margin-bottom:2px; }
+  .tag { display:block; padding:1px 4px; border-radius:4px; font-weight:700; line-height:1.25; }
+  .tag-spec { background:#dcfce7; color:#166534; }
+  .tag-dom { background:#dbeafe; color:#1e40af; }
+  .tag-boss { background:#fef3c7; color:#92400e; }
+  .tag-ovf { background:#f3e8ff; color:#6b21a8; }
+  .tag-sty { background:#fee2e2; color:#991b1b; }
+  .party-slot { background:var(--sub); border:1px solid var(--border); border-radius:10px; padding:10px; }
+  .fb-card { background:var(--sub); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px; font-size:13px; }
+  .fb-head { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:4px; }
+  .fb-reply { margin-top:6px; padding:6px 8px; background:#e0f2fe; border-radius:6px; color:#0369a1; font-size:12px; font-weight:600; }
 </style>
 </head>
 <body>
-
 <header>
   <div class="gc-logo">GC</div>
-  <div class="header-title">
-    <h1>Genshin Culculator</h1>
-    <span>聖遺物・育成素材・祈願・簡易DPS 総合ツール</span>
-  </div>
+  <div class="header-title"><h1>Genshin Culculator</h1><span>聖遺物・育成＆3個合成計算・カレンダー・祈願・パーティDPS</span></div>
 </header>
-
 <nav class="tabs">
-  <button class="tab-btn active" onclick="openTab('art', this)">🏆 聖遺物スコア</button>
-  <button class="tab-btn" onclick="openTab('mat', this)">🎒 育成・素材</button>
-  <button class="tab-btn" onclick="openTab('gacha', this)">🌠 祈願・原石</button>
-  <button class="tab-btn" onclick="openTab('dps', this)">⚔ 簡易DPS</button>
-  <button class="tab-btn" onclick="openTab('info', this)">📮 意見箱・規約</button>
+  <button class="tab-btn active" onclick="openTab('art',this)">🏆 聖遺物スコア</button>
+  <button class="tab-btn" onclick="openTab('mat',this)">🎒 育成・合成・予定</button>
+  <button class="tab-btn" onclick="openTab('gacha',this)">🌠 祈願・原石</button>
+  <button class="tab-btn" onclick="openTab('dps',this)">⚔ パーティDPS</button>
+  <button class="tab-btn" onclick="openTab('info',this)">📮 意見箱・規約</button>
 </nav>
 
-<!-- ① 聖遺物スコア -->
 <section id="sec-art" class="section active">
   <div class="card">
     <h2>🏆 聖遺物スコア計算</h2>
     <label>換算ステータス（会心率×2 + 会心ダメ + 選択ステ）</label>
     <div class="pill-group" id="conv-pills">
-      <button class="pill active" data-st="攻撃力%" data-m="1" onclick="setConv(this)">⚔️ 攻撃力%</button>
-      <button class="pill" data-st="HP%" data-m="1" onclick="setConv(this)">❤️ HP%</button>
-      <button class="pill" data-st="防御力%" data-m="0.8" onclick="setConv(this)">🛡️ 防御力%</button>
-      <button class="pill" data-st="元素熟知" data-m="0.25" onclick="setConv(this)">🍃 元素熟知</button>
-      <button class="pill" data-st="元素チャージ" data-m="0.9" onclick="setConv(this)">⚡ 元素チャージ</button>
+      <button class="pill active" data-m="1" onclick="setConv(this)">⚔️ 攻撃力%</button>
+      <button class="pill" data-m="1" onclick="setConv(this)">❤️ HP%</button>
+      <button class="pill" data-m="0.8" onclick="setConv(this)">🛡️ 防御力%</button>
+      <button class="pill" data-m="0.25" onclick="setConv(this)">🍃 元素熟知</button>
+      <button class="pill" data-m="0.9" onclick="setConv(this)">⚡ 元素チャージ</button>
     </div>
-
     <table class="art-tbl">
       <thead><tr><th>部位</th><th>🎯 会心率</th><th>💥 会心ダメ</th><th id="conv-th">⚔️ 攻撃力%</th><th>スコア</th></tr></thead>
       <tbody id="art-body"></tbody>
     </table>
-
     <div class="total-bar">
-      <div>
-        <div style="font-size:12px; color:var(--muted); font-weight:700;">5部位 合計スコア</div>
-        <span class="badge" id="art-rank">未入力</span>
-      </div>
+      <div><div style="font-size:12px;color:var(--muted);font-weight:700;">5部位 合計スコア</div><span class="badge" id="art-rank">未入力</span></div>
       <div class="total-num" id="art-total">0.0</div>
     </div>
     <button class="btn sub" onclick="resetArt()">数値をリセット</button>
   </div>
-
   <div class="card">
-    <h2>🌐 プレイヤー全体での立ち位置（Akasha System連携）</h2>
-    <div style="display:flex; gap:8px;">
+    <h2>🌐 プレイヤー全体での立ち位置（Akasha System参照）</h2>
+    <div style="display:flex;gap:8px;">
       <input type="text" id="uid-art" placeholder="UIDを入力 (例: 800000000)" maxlength="10">
       <button class="btn blue sm" style="white-space:nowrap;" onclick="goAkasha('uid-art')">順位を見る ↗</button>
     </div>
-    <div class="note">外部サイト（Akasha System）のプロフィールページを開きます。リンクを貼ることは合法であり違法性はありません。ゲーム内プロフィールでキャラ詳細を公開設定にしてご利用ください。</div>
+    <div class="note">外部サイト（Akasha System）のプロフィールページを開きます。リンク掲載は合法です。ゲーム内のキャラ詳細を公開設定にしてご利用ください。</div>
   </div>
 </section>
 
-<!-- ② 育成・素材 -->
 <section id="sec-mat" class="section">
   <div class="card">
-    <h2>🎒 キャラ別 育成素材・樹脂計算</h2>
-    <div class="g2">
+    <h2>🎒 キャラ・武器 同時育成＆グレード3個合成計算</h2>
+    <div class="g2" style="margin-bottom:10px;">
       <div>
-        <label>1. 元素を選択</label>
-        <select id="mat-elem" onchange="filterChars('mat-elem', 'mat-char')"></select>
+        <label>👑 世界ランク（フィールドボス1回のドロップ数）</label>
+        <select id="boss-drop-rate" onchange="calcAllMat()">
+          <option value="2.55">世界ランク8 (2〜3個 / 平均2.55個)</option>
+          <option value="3.0" selected>世界ランク9 (3個確定 / 平均3.0個)</option>
+        </select>
       </div>
+      <div><label>📅 カレンダー開始日</label><input type="date" id="cal-start-date" onchange="calcAllMat()"></div>
+    </div>
+    <div id="build-slots-wrap"></div>
+    <button class="btn sub" onclick="addBuildSlot()">＋ 育成枠を追加する（キャラ / 武器の同時育成）</button>
+    <div class="res-box" id="mat-total-res"></div>
+  </div>
+  <div class="card">
+    <h2>📅 1ヶ月（30日間）育成予定カレンダー</h2>
+    <div class="g2" style="margin-bottom:8px;">
       <div>
-        <label>2. キャラクターを選択</label>
-        <select id="mat-char" onchange="onSelectMatChar()"></select>
+        <label>✨ 〜の奔流 種類（2倍イベント / 7日間）</label>
+        <select id="ovf-type" onchange="calcAllMat()">
+          <option value="none">なし</option>
+          <option value="ley">🌿 地脈の奔流 (モラ・経験値2倍)</option>
+          <option value="talent">📖 熟知の奔流 (天賦本2倍)</option>
+          <option value="weapon">⚔️ 武器素材2倍イベント</option>
+          <option value="artifact">🏆 聖遺物秘境2倍イベント</option>
+        </select>
       </div>
+      <div><label>✨ 奔流 開始日</label><input type="date" id="ovf-start" onchange="calcAllMat()"></div>
+      <div style="grid-column:span 2;"><label>🔥 幽境の激戦「地脈活性」開始日（聖遺物追加報酬期間 / 10日間）</label><input type="date" id="stygian-start" onchange="calcAllMat()"></div>
     </div>
-    <div id="char-mat-info" class="res-box" style="margin-top:10px;"></div>
-
-    <h3>💎 周回数・樹脂シミュレーター</h3>
-    <div class="g2">
-      <div><label>📖 天賦・武器秘境 (周回数)</label><input type="number" id="m-dom" value="40" min="0" oninput="calcMat()"></div>
-      <div><label>👹 フィールドボス (討伐回数)</label><input type="number" id="m-boss" value="20" min="0" oninput="calcMat()"></div>
-      <div><label>🐉 週ボス (1週あたりの回数)</label><input type="number" id="m-wk" value="3" min="0" max="10" oninput="calcMat()"></div>
-      <div><label>🌿 地脈の奔流 開始日 (任意)</label><input type="date" id="m-ley" onchange="calcMat()"></div>
+    <div class="pill-group" style="font-size:11px;margin-bottom:4px;">
+      <span class="tag tag-spec">🌿 特産品(48h隔日)</span><span class="tag tag-dom">📖⚔️ 秘境曜日</span><span class="tag tag-boss">👹 ボス討伐</span><span class="tag tag-ovf">✨ 奔流(1日3回)</span><span class="tag tag-sty">🔥 地脈活性(聖遺物)</span>
     </div>
-    <div class="res-box" id="mat-res"></div>
+    <div class="cal-grid"><div class="cal-dow">日</div><div class="cal-dow">月</div><div class="cal-dow">火</div><div class="cal-dow">水</div><div class="cal-dow">木</div><div class="cal-dow">金</div><div class="cal-dow">土</div></div>
+    <div class="cal-grid" id="cal-body"></div>
   </div>
 </section>
-<!-- ③ 祈願・原石 -->
 <section id="sec-gacha" class="section">
   <div class="card">
-    <h2>💠 獲得原石・配布石 計算機</h2>
-    <h3>📅 基本・イベント報酬</h3>
-    <div class="g3">
-      <div><label>🗓️ デイリー(42日)</label><input type="number" id="p-daily" value="2520" min="0"></div>
-      <div><label>🎪 メインイベント</label><input type="number" id="p-ev-main" value="1000" min="0"></div>
-      <div><label>🎈 サブイベント1</label><input type="number" id="p-ev-sub1" value="420" min="0"></div>
-      <div><label>🎈 サブイベント2</label><input type="number" id="p-ev-sub2" value="420" min="0"></div>
-      <div><label>🗺️ 新マップ探索(任意)</label><input type="number" id="p-map" value="0" min="0"></div>
+    <h2>💠 獲得原石・配布石 計算機（固定選択式）</h2>
+    <div class="res-box" style="margin-top:0;margin-bottom:12px;">
+      <div class="row-item"><span>🗓️ デイリー任務 (42日間×60)</span><strong>2,520 原石 (固定)</strong></div>
+      <div class="row-item"><span>🎪 バージョン内イベント一式 (メイン＋サブ目安)</span><strong>2,260 原石 (固定)</strong></div>
+      <div class="row-item"><span>🔧 メンテナンス補填・Webイベント・お試し等</span><strong>900 原石 (固定)</strong></div>
+    </div>
+    <h3>📜 バージョン追加コンテンツ・配布（チェックで自動加算）</h3>
+    <div class="g2" style="margin-bottom:10px;">
+      <label class="check-box"><input type="checkbox" id="chk-map" onchange="calcPrimo()"><span>🗺️ 新マップ追加あり (+1,800原石相当)</span></label>
+      <label class="check-box"><input type="checkbox" id="chk-archon" onchange="calcPrimo()"><span>📖 魔神任務あり (1幕220＋期間報酬560 = +780相当)</span></label>
+    </div>
+    <div class="g2" style="margin-bottom:10px;">
       <div>
-        <label>🎉 周年・海灯祭配布</label>
-        <select id="p-fest">
-          <option value="0">なし (0連)</option>
-          <option value="1600">10連分 (1,600原石相当)</option>
-          <option value="3200">20連分 (3,200原石相当)</option>
-        </select>
+        <label>🎉 周年・海灯祭などの特別配布石</label>
+        <select id="p-fest" onchange="calcPrimo()"><option value="0">なし (0連)</option><option value="1600">10連配布 (1,600原石相当)</option><option value="3200">20連配布 (3,200原石相当)</option></select>
+      </div>
+      <div>
+        <label>👑 課金コンテンツ有無（空月・紀行）</label>
+        <select id="p-pass" onchange="calcPrimo()"><option value="0">無課金 (なし)</option><option value="3780">空月の祝福のみ (+3,780)</option><option value="1320">天空紀行のみ (680+4連 = +1,320相当)</option><option value="5100">空月 ＋ 天空紀行 (+5,100相当)</option></select>
       </div>
     </div>
-
-    <h3>📜 魔神任務・課金コンテンツ</h3>
-    <div class="g2">
-      <div>
-        <label>📖 魔神任務クリア報酬</label>
-        <select id="p-archon">
-          <option value="0">なし / クリア済</option>
-          <option value="220">通常1幕 (60+1連=220相当)</option>
-          <option value="780">期間内クリア (560+60+1連=780相当)</option>
-        </select>
-      </div>
-      <div>
-        <label>👑 課金パス (空月・紀行)</label>
-        <select id="p-pass">
-          <option value="0">無課金 (なし)</option>
-          <option value="3780">空月の祝福のみ (3,780)</option>
-          <option value="1320">天空紀行のみ (680+4連=1,320相当)</option>
-          <option value="5100">空月 ＋ 天空紀行 (5,100相当)</option>
-        </select>
-      </div>
-    </div>
-
     <h3>⚔️ 高難易度コンテンツ達成見込み</h3>
     <div class="g3">
-      <div>
-        <label>🌀 深境螺旋 (最大800)</label>
-        <select id="p-abyss">
-          <option value="0">未挑戦 (0)</option>
-          <option value="200">9層クリア (200)</option>
-          <option value="400">10層まで (400)</option>
-          <option value="600">11層まで (600)</option>
-          <option value="800" selected>12層全星 (800)</option>
-        </select>
-      </div>
-      <div>
-        <label>🎭 幻想シアター (星報酬)</label>
-        <select id="p-theater">
-          <option value="0">未挑戦 (0)</option>
-          <option value="220">3幕クリア (220)</option>
-          <option value="440">6幕クリア (440)</option>
-          <option value="620">8幕クリア (620)</option>
-          <option value="800" selected>10幕全星クリア (800)</option>
-        </select>
-      </div>
-      <div>
-        <label>🔥 幽境の激戦 (原石枠)</label>
-        <select id="p-stygian">
-          <option value="0">未挑戦 (0)</option>
-          <option value="150">イージークリア (150)</option>
-          <option value="300">ノーマルまで (300)</option>
-          <option value="450" selected>ハードまで全回収 (450)</option>
-        </select>
-      </div>
+      <div><label>🌀 深境螺旋 (9〜12層)</label><select id="p-abyss" onchange="calcPrimo()"><option value="0">未挑戦 (0)</option><option value="200">9層クリア (200)</option><option value="400">10層まで (400)</option><option value="600">11層まで (600)</option><option value="800" selected>12層全星 (800)</option></select></div>
+      <div><label>🎭 幻想シアター (星報酬)</label><select id="p-theater" onchange="calcPrimo()"><option value="0">未挑戦 (0)</option><option value="220">3幕クリア (220)</option><option value="440">6幕クリア (440)</option><option value="620">8幕クリア (620)</option><option value="800" selected>10幕全星 (800)</option></select></div>
+      <div><label>🔥 幽境の激戦 (原石枠)</label><select id="p-stygian" onchange="calcPrimo()"><option value="0">未挑戦 (0)</option><option value="150">イージー (150)</option><option value="300">ノーマルまで (300)</option><option value="450" selected>ハードまで全回収 (450)</option></select></div>
     </div>
-
     <div class="res-box" id="primo-summary"></div>
     <button class="btn blue" onclick="applyPrimoToGacha()">この獲得分を下の祈願計算に加算する</button>
   </div>
 
   <div class="card">
     <h2>🌠 祈願シミュレーター</h2>
-    <label>祈願の種類（選択すると天井・ルールが切り替わります）</label>
+    <label>祈願の種類を選択</label>
     <div class="pill-group" id="gacha-type-pills">
       <button class="pill active" data-mode="char" onclick="setGachaMode(this)">👤 キャラ祈願 (天井90/明光あり)</button>
       <button class="pill" data-mode="weapon" onclick="setGachaMode(this)">⚔️ 武器祈願 (天井80/軌定・明光)</button>
       <button class="pill" data-mode="chronicled" onclick="setGachaMode(this)">📜 集録祈願 (天井90/明光なし)</button>
     </div>
-
-    <div id="gacha-rule-badge" class="note" style="margin-bottom:10px;">
-      <strong>ルール:</strong> 天井90連（74連目から確率UP）。すり抜け後次回確定。3回連続すり抜け時は「掴みし明光」により確定。
-    </div>
-
+    <div id="gacha-rule-badge" class="note" style="margin-bottom:10px;"></div>
     <div class="g2">
       <div><label>💠 所持原石</label><input type="number" id="g-gems" value="0" min="0" oninput="calcTotalPulls()"></div>
       <div><label>🌟 紡がれた運命</label><input type="number" id="g-fates" value="0" min="0" oninput="calcTotalPulls()"></div>
       <div><label>🔢 現在の天井カウント</label><input type="number" id="g-pity" value="0" min="0" max="89"></div>
       <div><label>🎯 目標枚数 (無凸=1, 完凸=7)</label><input type="number" id="g-target" value="1" min="1" max="7"></div>
-      <div id="wrap-streak"><label>✨ 連続すり抜け回数 (掴みし明光)</label><input type="number" id="g-streak" value="0" min="0" max="3"></div>
-      <div id="wrap-fate-pt" style="display:none;"><label>🧭 現在の命定値 (軌定)</label><select id="g-fate-pt"><option value="0">0 (未蓄積)</option><option value="1">1 (次回PU武器確定)</option></select></div>
+      <div id="wrap-streak"><label>✨ 連続すり抜け回数 (掴みし明光用)</label><input type="number" id="g-streak" value="0" min="0" max="3"></div>
+      <div id="wrap-fate-pt" style="display:none;"><label>🧭 現在の命定値 (軌定)</label><select id="g-fate-pt"><option value="0">0 (未蓄積)</option><option value="1">1 (次回指定武器確定)</option></select></div>
     </div>
-    <label class="check-row" style="margin-top:6px;">
-      <input type="checkbox" id="g-guar"> 次回ピックアップ確定状態（直前にすり抜け済）
-    </label>
-
-    <div style="margin-top:8px; font-size:13px; font-weight:700;">合計引ける回数: <span id="g-total-pulls" style="color:var(--primary-dark); font-size:16px;">0</span> 連</div>
+    <label class="check-box" style="margin-top:8px;"><input type="checkbox" id="g-guar"><span>次回ピックアップ確定状態（直前にすり抜け済）</span></label>
+    <div style="margin-top:8px;font-size:13px;font-weight:700;">合計引ける回数: <span id="g-total-pulls" style="color:var(--primary-dark);font-size:16px;">0</span> 連</div>
     <button class="btn" onclick="simulateGacha()">シミュレーション</button>
     <div class="res-box" id="gacha-out" style="display:none;"></div>
   </div>
 </section>
 
-<!-- ④ 簡易DPS -->
 <section id="sec-dps" class="section">
   <div class="card">
-    <h2>⚔️ パーティ自動反応・簡易DPS計算</h2>
-    <label>パーティ編成（元素を選ぶとキャラが選べます）</label>
-    <div class="g2" style="margin-bottom:8px;">
-      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
-        <label>1枠目 (メインアタッカー)</label>
-        <select id="dps-e1" onchange="filterChars('dps-e1','dps-c1'); predictReaction();" style="margin-bottom:6px;"></select>
-        <select id="dps-c1" onchange="predictReaction()"></select>
-      </div>
-      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
-        <label>2枠目 (サブ・サポーター)</label>
-        <select id="dps-e2" onchange="filterChars('dps-e2','dps-c2'); predictReaction();" style="margin-bottom:6px;"></select>
-        <select id="dps-c2" onchange="predictReaction()"></select>
-      </div>
-      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
-        <label>3枠目 (サブ・サポーター)</label>
-        <select id="dps-e3" onchange="filterChars('dps-e3','dps-c3'); predictReaction();" style="margin-bottom:6px;"></select>
-        <select id="dps-c3" onchange="predictReaction()"></select>
-      </div>
-      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
-        <label>4枠目 (ヒーラー・シールド)</label>
-        <select id="dps-e4" onchange="filterChars('dps-e4','dps-c4'); predictReaction();" style="margin-bottom:6px;"></select>
-        <select id="dps-c4" onchange="predictReaction()"></select>
-      </div>
+    <h2>⚔️ パーティ全員・天賦Lv＆凸数＆全反応対応DPS</h2>
+    <div id="party-slots-grid" class="g2" style="margin-bottom:10px;"></div>
+    <div id="auto-reaction-box" class="res-box" style="margin-top:0;margin-bottom:12px;"></div>
+    <div class="g2" style="margin-bottom:10px;">
+      <div><label>👹 敵レベル選択</label><select id="dps-elv"><option value="90">Lv.90 (フィールド・秘境)</option><option value="100" selected>Lv.100 (深境螺旋12層)</option><option value="110">Lv.110 (幽境の激戦・高難度)</option></select></div>
+      <div><label>⏱️ 1ローテーション秒数</label><input type="number" id="dps-sec" value="20" min="10" max="40"></div>
     </div>
-
-    <div id="auto-reaction-box" class="note" style="margin-bottom:10px; font-weight:600; color:var(--accent);"></div>
-
-    <div class="g3">
-      <div><label>敵レベル選択</label><select id="dps-elv"><option value="90">Lv.90 (フィールド)</option><option value="100" selected>Lv.100 (螺旋12層)</option><option value="110">Lv.110 (高難度ボス)</option></select></div>
-      <div><label>メイン参照ステ (攻撃/HP等)</label><input type="number" id="dps-stat" value="2100" min="500"></div>
-      <div><label>元素熟知</label><input type="number" id="dps-em" value="120" min="0"></div>
-      <div><label>会心率 (%)</label><input type="number" id="dps-cr" value="75" min="5" max="100"></div>
-      <div><label>会心ダメージ (%)</label><input type="number" id="dps-cd" value="180" min="50"></div>
-      <div><label>1ローテ秒数</label><input type="number" id="dps-sec" value="20" min="10" max="40"></div>
-    </div>
-
-    <button class="btn" onclick="calcTeamDPS()">DPSを計算する</button>
+    <button class="btn" onclick="calcTeamDPS()">天賦・凸・全反応を含めてDPSを計算</button>
     <div class="res-box" id="dps-out" style="display:none;"></div>
-
-    <h3>🌐 アーカーシャ基準の詳細スコア・順位確認</h3>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="uid-dps" placeholder="UIDを入力 (例: 800000000)" maxlength="10">
-      <button class="btn blue sm" style="white-space:nowrap;" onclick="goAkasha('uid-dps')">Akashaで計測 ↗</button>
-    </div>
+    <h3>🌐 アーカーシャ基準の個人ビルド計測</h3>
+    <div style="display:flex;gap:8px;"><input type="text" id="uid-dps" placeholder="UIDを入力 (例: 800000000)" maxlength="10"><button class="btn blue sm" style="white-space:nowrap;" onclick="goAkasha('uid-dps')">Akashaで計測 ↗</button></div>
   </div>
 </section>
 
-<!-- ⑤ 意見箱・規約 -->
 <section id="sec-info" class="section">
   <div class="card">
     <h2>⚠️ 免責事項・ご利用上の注意</h2>
-    <div class="note" style="line-height:1.7; color:var(--text);">
+    <div class="note" style="line-height:1.7;color:var(--text);">
       ・本サイト「Genshin Culculator」は個人制作の非公式ファンツールです。<br>
       ・<strong>計算結果には誤りや概算・推定が含まれる場合があります。</strong>実際のゲーム内数値・確率・配布量とは異なることがあるため、必ずゲーム内表記や公式のお知らせをご確認ください。<br>
-      ・聖遺物やDPSの外部参照リンク（Akasha System）は公開プロフィールページへのリンクであり、本サイト側で個人データや認証情報を取得・保存することはありません。
+      ・外部リンク（Akasha System）は公開プロフィールページへのリンクであり、本サイト側で個人データや認証情報を取得・保存することはありません。
     </div>
   </div>
-
   <div class="card">
-    <h2>📮 意見箱（不具合報告・要望）</h2>
+    <h2>📮 意見箱（不具合報告・追加要望）</h2>
     <label>ご意見・追加してほしい機能</label>
-    <textarea id="fb-input" rows="3" placeholder="例：〇〇のボス素材を追加してほしい、計算がずれている等"></textarea>
+    <textarea id="fb-input" rows="3" placeholder="例：〇〇の素材を追加してほしい、計算がずれている等"></textarea>
     <button class="btn blue" onclick="sendFeedback()">送信する</button>
     <div class="note">送信された内容はブラウザ内に保存されます。管理者ログイン後に閲覧・返信が可能です。</div>
   </div>
-
   <div class="card">
-    <h2>🔐 管理者メニュー（パスワード: com634）</h2>
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <input type="password" id="admin-pw" placeholder="管理者パスワードを入力">
-      <button class="btn sm" style="white-space:nowrap;" onclick="loginAdmin()">ログイン / 切替</button>
-    </div>
-
+    <h2>🔐 管理者ログイン</h2>
+    <div style="display:flex;gap:8px;margin-bottom:10px;"><input type="password" id="admin-pw" placeholder="管理者パスワードを入力"><button class="btn sm" style="white-space:nowrap;" onclick="loginAdmin()">認証 / 切替</button></div>
     <div id="admin-panel" style="display:none;">
-      <h3>➕ 新キャラクター手動追加（全リストに即時反映）</h3>
+      <h3>➕ 新キャラクター手動追加（全リスト・DPSに即時反映）</h3>
       <div class="g2">
         <div><label>元素</label><select id="adm-elem"><option value="風">風</option><option value="炎">炎</option><option value="水">水</option><option value="雷">雷</option><option value="氷">氷</option><option value="岩">岩</option><option value="草">草</option></select></div>
         <div><label>キャラ名</label><input type="text" id="adm-name" placeholder="例: 新キャラ名"></div>
         <div><label>フィールドボス素材</label><input type="text" id="adm-boss" placeholder="例: 〇〇の核"></div>
-        <div><label>天賦本・週ボス素材</label><input type="text" id="adm-talent" placeholder="例: 「〇〇」の哲学 / 週ボス素材"></div>
+        <div><label>特産品</label><input type="text" id="adm-spec" placeholder="例: 〇〇の花"></div>
+        <div><label>雑魚敵素材 (最高グレード名)</label><input type="text" id="adm-mob" placeholder="例: 精巧な駆動軸"></div>
+        <div><label>天賦本シリーズ名</label><input type="text" id="adm-book" placeholder="例: 慈愛"></div>
       </div>
       <button class="btn" onclick="adminAddChar()">キャラを追加して保存</button>
-
       <h3 style="margin-top:16px;">📩 届いた意見一覧・返信</h3>
       <div id="admin-fb-list"></div>
     </div>
   </div>
 </section>
 <script>
-const ELEM_ICONS = { "風": "🌪️ 風元素", "炎": "🔥 炎元素", "水": "💧 水元素", "雷": "⚡ 雷元素", "氷": "❄️ 氷元素", "岩": "🪨 岩元素", "草": "🌿 草元素" };
+const ELEMS = { "風":"🌪️ 風", "炎":"🔥 炎", "水":"💧 水", "雷":"⚡ 雷", "氷":"❄️ 氷", "岩":"🪨 岩", "草":"🌿 草" };
 
-const BASE_CHARS = [
+// グレード別3個合成用辞書（緑→青→紫）
+const MOB_TIERS = {
+  "精巧な駆動軸": ["破損した駆動軸", "強化された駆動軸", "精巧な駆動軸"],
+  "合成獣の原生結合コア": ["異界の残滓", "異界の生命核", "合成獣の原生結合コア"],
+  "竜冠戦士の金笛": ["従者の木笛", "戦士の鉄笛", "竜冠戦士の金笛"],
+  "覇道の牙": ["未熟な牙", "熟練の牙", "覇道の牙"],
+  "奇械のコア歯車": ["整合の歯車", "機構の平歯車", "奇械のコア歯車"],
+  "幻光の晶鱗石": ["幻光の屑", "幻光の結晶", "幻光の晶鱗石"],
+  "禁呪の絵巻": ["占いの絵巻", "封魔の絵巻", "禁呪の絵巻"],
+  "ゴールドの鴉マーク": ["宝探しの鴉マーク", "シルバーの鴉マーク", "ゴールドの鴉マーク"],
+  "霜刻の徽章": ["破損した徽章", "精緻な徽章", "霜刻の徽章"],
+  "金織の赤い絹": ["色褪せた赤い絹", "縁飾の赤い絹", "金織の赤い絹"],
+  "色変わりの結晶": ["異海の露", "異海の塊", "色変わりの結晶"],
+  "歴戦の矢先": ["牢固な矢先", "鋭利な矢先", "歴戦の矢先"],
+  "原素花の蜜": ["トリックフラワーの蜜", "微光花の蜜", "原素花の蜜"],
+  "尉官の記章": ["新兵の記章", "先遣隊の記章", "尉官の記章"],
+  "スライムのピュレ": ["スライムの液体", "スライムの分泌物", "スライムのピュレ"],
+  "名刀の鍔": ["古びた鍔", "影打の鍔", "名刀の鍔"],
+  "その他敵素材": ["★1 緑素材", "★2 青素材", "★3 紫素材"]
+};
+
+const GEM_NAMES = {
+  "風":"自由のターコイズ", "炎":"炎願のアゲート", "水":"澄明なラピスラズリ",
+  "雷":"最勝のアメシスト", "氷":"哀切なアイスクリスタル", "岩":"堅牢なトパーズ", "草":"成長のエメラルド"
+};
+
+// 全キャラ確定DB (b:ボス, s:特産品, mob:敵素材最高位, book:天賦本名, d:秘境曜日0=月木日/1=火金日/2=水土日, role:役割, stat:参照ステ, na/sk/br:倍率, shred:耐性ダウン%, buff:固有バフ, cMod:凸補正, lunar:月反応適性)
+const CHAR_DB = [
   // 風元素（初期選択：風旅人）
-  { e: "風", n: "旅人 (風)", b: "不要 (冒険ランク報酬)", t: "「自由」「抗争」「詩文」 / 東風の吐息", m: 1.0 },
-  { e: "風", n: "ジン", b: "暴風の種", t: "「抗争」の哲学 / 東風の羽根", m: 1.05 },
-  { e: "風", n: "ウェンティ", b: "暴風の種", t: "「詩文」の哲学 / 北風のしっぽ", m: 1.1 },
-  { e: "風", n: "スクロース", b: "暴風の種", t: "「自由」の哲学 / 北風の魂", m: 1.0 },
-  { e: "風", n: "魈", b: "未熟の玉", t: "「繁栄」の哲学 / 武煉の魂・孤影", m: 1.25 },
-  { e: "風", n: "楓原万葉", b: "魔偶の芯", t: "「勤労」の哲学 / 鍍金の鱗", m: 1.15 },
-  { e: "風", n: "早柚", b: "魔偶の芯", t: "「天光」の哲学 / 鍍金の鱗", m: 1.0 },
-  { e: "風", n: "鹿野院平蔵", b: "符文の歯車", t: "「浮世」の哲学 / 万劫の真意", m: 1.1 },
-  { e: "風", n: "放浪者", b: "永続コア", t: "「篤行」の哲学 / 空行の虚鈴", m: 1.28 },
-  { e: "風", n: "ファルザン", b: "導光四面体", t: "「忠言」の哲学 / 傀儡の糸", m: 1.08 },
-  { e: "風", n: "リネット", b: "奇械部品・コッペリア", t: "「秩序」の哲学 / 亘古の黒き羽", m: 1.05 },
-  { e: "風", n: "閑雲", b: "凝雲の鱗甲", t: "「黄金」の哲学 / 呑天の鯨・只角", m: 1.12 },
-  { e: "風", n: "チャスカ", b: "深邃の鉤爪", t: "「紛争」の哲学 / 絹織りの羽", m: 1.32 },
-  { e: "風", n: "藍硯", b: "秘源の機構・コア", t: "「勤労」の哲学 / 蝕滅の陽炎", m: 1.08 },
-  { e: "風", n: "イファ", b: "秘源の機構・コア", t: "「紛争」の哲学 / 昇揚のサンプル", m: 1.1 },
+  { e:"風", n:"旅人 (風)", b:"不要", s:"風車アスター", mob:"禁呪の絵巻", book:"自由/抗争/詩文", d:0, role:"sub", stat:"atk", na:450, sk:720, br:1150, shred:20, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.05,1.15,1.2,1.3,1.45] },
+  { e:"風", n:"ジン", b:"颶風の種", s:"蒲公英の種", mob:"その他敵素材", book:"抗争", d:0, role:"sup", stat:"atk", na:520, sk:526, br:765, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.1,1.2,1.35,1.42,1.5] },
+  { e:"風", n:"ウェンティ", b:"颶風の種", s:"セシリアの花", mob:"スライムのピュレ", book:"詩文", d:2, role:"sub", stat:"atk", na:480, sk:497, br:1680, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.05,1.18,1.25,1.32,1.48] },
+  { e:"風", n:"スクロース", b:"颶風の種", s:"風車アスター", mob:"原素花の蜜", book:"自由", d:0, role:"sup", stat:"em", na:320, sk:380, br:680, shred:0, buff:{dmg:0,atk:0,em:220}, cMod:[1,1.12,1.18,1.22,1.28,1.42] },
+  { e:"風", n:"魈", b:"未熟の玉石", s:"清心", mob:"スライムのピュレ", book:"繁栄", d:0, role:"main", stat:"atk", na:2650, sk:820, br:450, shred:0, buff:{dmg:85,atk:0,em:0}, cMod:[1,1.12,1.2,1.22,1.28,1.65] },
+  { e:"風", n:"楓原万葉", b:"魔偶の芯", s:"海霊芝", mob:"ゴールドの鴉マーク", book:"勤労", d:1, role:"sup", stat:"em", na:540, sk:890, br:1120, shred:0, buff:{dmg:38,atk:0,em:0}, cMod:[1,1.1,1.16,1.2,1.26,1.45] },
+  { e:"風", n:"早柚", b:"魔偶の芯", s:"晶化骨髄", mob:"原素花の蜜", book:"天光", d:2, role:"sup", stat:"atk", na:480, sk:540, br:720, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.14,1.18,1.24,1.35] },
+  { e:"風", n:"鹿野院平蔵", b:"符文の歯車", s:"オニカブトムシ", mob:"ゴールドの鴉マーク", book:"浮世", d:0, role:"main", stat:"atk", na:1350, sk:1022, br:566, shred:0, buff:{dmg:0,atk:0,em:80}, cMod:[1,1.08,1.18,1.24,1.32,1.48] },
+  { e:"風", n:"放浪者", b:"永続コア", s:"ルッカデヴァータダケ", mob:"名刀の鍔", book:"篤行", d:2, role:"main", stat:"atk", na:2850, sk:320, br:1320, shred:0, buff:{dmg:35,atk:20,em:0}, cMod:[1,1.12,1.25,1.32,1.4,1.68] },
+  { e:"風", n:"ファルザン", b:"導光四面体", s:"赤念の実", mob:"金織の赤い絹", book:"忠言", d:0, role:"sup", stat:"atk", na:420, sk:460, br:680, shred:30, buff:{dmg:38,atk:0,em:0}, cMod:[1,1.06,1.14,1.2,1.26,1.58] },
+  { e:"風", n:"リネット", b:"奇械部品・コッペリア", s:"ルミドゥースベル", mob:"奇械のコア歯車", book:"秩序", d:2, role:"sub", stat:"atk", na:520, sk:480, br:890, shred:0, buff:{dmg:0,atk:16,em:0}, cMod:[1,1.08,1.16,1.24,1.32,1.48] },
+  { e:"風", n:"閑雲", b:"凝雲の鱗甲", s:"清水玉", mob:"禁呪の絵巻", book:"黄金", d:2, role:"sup", stat:"atk", na:450, sk:620, br:840, shred:0, buff:{dmg:45,atk:0,em:0}, cMod:[1,1.1,1.28,1.34,1.42,1.62] },
+  { e:"風", n:"チャスカ", b:"深邃の葉芯", s:"枯れ葉紫英", mob:"覇道の牙", book:"紛争", d:2, role:"main", stat:"atk", na:420, sk:3250, br:1280, shred:0, buff:{dmg:40,atk:0,em:0}, cMod:[1,1.22,1.48,1.6,1.72,2.1] },
+  { e:"風", n:"藍硯", b:"秘源の機構・コア", s:"清水玉", mob:"原素花の蜜", book:"勤労", d:1, role:"sup", stat:"atk", na:480, sk:640, br:780, shred:0, buff:{dmg:0,atk:0,em:60}, cMod:[1,1.1,1.18,1.24,1.32,1.45] },
+  { e:"風", n:"夢見月瑞希", b:"謎土の護符", s:"ウミレイシ", mob:"名刀の鍔", book:"浮世", d:0, role:"sup", stat:"em", na:420, sk:780, br:920, shred:0, buff:{dmg:35,atk:0,em:120}, cMod:[1,1.14,1.22,1.3,1.38,1.58] },
+  { e:"風", n:"イファ", b:"龍像の無智なるコア", s:"サウリアンサキュレント", mob:"覇道の牙", book:"紛争", d:2, role:"sup", stat:"em", na:460, sk:620, br:740, shred:0, buff:{dmg:25,atk:0,em:80}, cMod:[1,1.1,1.18,1.25,1.32,1.46] },
+  { e:"風", n:"ヤフォダ", b:"採光の鱗羽", s:"携行型ベアリング", mob:"精巧な駆動軸", book:"流浪", d:2, role:"sub", stat:"atk", na:560, sk:880, br:1150, shred:15, buff:{dmg:20,atk:0,em:100}, cMod:[1,1.14,1.24,1.32,1.42,1.6], lunar:true },
+  { e:"風", n:"ファルカ", b:"稜光の断尾", s:"ググプラム", mob:"精巧な駆動軸", book:"自由", d:0, role:"main", stat:"atk", na:2450, sk:1450, br:2150, shred:20, buff:{dmg:45,atk:25,em:0}, cMod:[1,1.22,1.36,1.46,1.58,1.92], lunar:true },
+  { e:"風", n:"プルーネ", b:"万照の輝角", s:"ヴィンテル草", mob:"ゴールドの鴉マーク", book:"抗争", d:1, role:"sub", stat:"atk", na:580, sk:1150, br:1480, shred:25, buff:{dmg:30,atk:0,em:80}, cMod:[1,1.16,1.28,1.38,1.48,1.72], lunar:true },
+  { e:"風", n:"ヴェスナ", b:"さすらう者のひび割れた鎧", s:"ザラトイアリャーク", mob:"幻光の晶鱗石", book:"栄光", d:1, role:"sup", stat:"em", na:480, sk:840, br:1120, shred:20, buff:{dmg:40,atk:0,em:160}, cMod:[1,1.18,1.32,1.42,1.54,1.8], lunar:true },
 
   // 炎元素
-  { e: "炎", n: "アンバー", b: "常燃の火種", t: "「自由」の哲学 / 東風の吐息", m: 1.0 },
-  { e: "炎", n: "ディルック", b: "常燃の火種", t: "「抗争」の哲学 / 東風の羽根", m: 1.12 },
-  { e: "炎", n: "香菱", b: "常燃の火種", t: "「勤労」の哲学 / 東風の爪", m: 1.22 },
-  { e: "炎", n: "ベネット", b: "常燃の火種", t: "「抗争」の哲学 / 東風の羽根", m: 1.15 },
-  { e: "炎", n: "クレー", b: "常燃の火種", t: "「自由」の哲学 / 北風のリング", m: 1.15 },
-  { e: "炎", n: "辛炎", b: "常燃の火種", t: "「黄金」の哲学 / 吞天の鯨・只角", m: 1.0 },
-  { e: "炎", n: "胡桃", b: "未熟の玉", t: "「勤労」の哲学 / 魔王の刃・残片", m: 1.30 },
-  { e: "炎", n: "煙緋", b: "未熟の玉", t: "「黄金」の哲学 / 血玉の枝", m: 1.12 },
-  { e: "炎", n: "宵宮", b: "陰燃の珠", t: "「浮世」の哲学 / 龍王の冠", m: 1.24 },
-  { e: "炎", n: "トーマ", b: "陰燃の珠", t: "「浮世」の哲学 / 獄炎の蝶", m: 1.0 },
-  { e: "炎", n: "ディシア", b: "導光四面体", t: "「篤行」の哲学 / 傀儡の糸", m: 1.08 },
-  { e: "炎", n: "リネ", b: "帝王の決断", t: "「公平」の哲学 / 亘古の黒き羽", m: 1.28 },
-  { e: "炎", n: "シュヴルーズ", b: "原海麟角", t: "「秩序」の哲学 / 光なき渦の眼", m: 1.1 },
-  { e: "炎", n: "嘉明", b: "帝王の決断", t: "「繁栄」の哲学 / 光なき質塊", m: 1.2 },
-  { e: "炎", n: "アルレッキーノ", b: "金色旋律の断章", t: "「秩序」の哲学 / 残火の燈燭", m: 1.36 },
-  { e: "炎", n: "旅人 (炎)", b: "不要 (ナタ任務報酬)", t: "「角逐」「焚燼」「紛争」 / 蝕滅の陽炎", m: 1.12 },
-  { e: "炎", n: "マーヴィカ", b: "秘源の機構・コア", t: "「角逐」の哲学 / 蝕滅の陽炎", m: 1.42 },
-  { e: "炎", n: "ドゥリン", b: "灼熱の龍核", t: "「詩文」の哲学 / 昇揚のサンプル・王", m: 1.34 },
+  { e:"炎", n:"アンバー", b:"常燃の火種", s:"小灯草", mob:"歴戦の矢先", book:"自由", d:0, role:"sub", stat:"atk", na:520, sk:420, br:910, shred:0, buff:{dmg:0,atk:15,em:0}, cMod:[1,1.1,1.16,1.24,1.3,1.42] },
+  { e:"炎", n:"ディルック", b:"常燃の火種", s:"小灯草", mob:"尉官の記章", book:"抗争", d:1, role:"main", stat:"atk", na:1850, sk:760, br:980, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.1,1.18,1.26,1.35,1.52] },
+  { e:"炎", n:"香菱", b:"常燃の火種", s:"絶雲の唐辛子", mob:"スライムのピュレ", book:"勤労", d:1, role:"sub", stat:"atk", na:420, sk:480, br:2380, shred:15, buff:{dmg:0,atk:10,em:0}, cMod:[1,1.12,1.18,1.35,1.42,1.55] },
+  { e:"炎", n:"ベネット", b:"常燃の火種", s:"風車アスター", mob:"ゴールドの鴉マーク", book:"抗争", d:1, role:"sup", stat:"atk", na:460, sk:420, br:580, shred:0, buff:{dmg:15,atk:1050,em:0}, cMod:[1,1.18,1.22,1.28,1.32,1.42] },
+  { e:"炎", n:"クレー", b:"常燃の火種", s:"慕風のマッシュルーム", mob:"禁呪の絵巻", book:"自由", d:0, role:"main", stat:"atk", na:2150, sk:740, br:1120, shred:23, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.1,1.25,1.32,1.4,1.52] },
+  { e:"炎", n:"辛炎", b:"常燃の火種", s:"琉璃袋", mob:"ゴールドの鴉マーク", book:"黄金", d:2, role:"sub", stat:"atk", na:1150, sk:460, br:880, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.08,1.15,1.24,1.3,1.4] },
+  { e:"炎", n:"胡桃", b:"未熟の玉石", s:"霓裳花", mob:"原素花の蜜", book:"勤労", d:1, role:"main", stat:"hp", na:3150, sk:320, br:1110, shred:0, buff:{dmg:33,atk:1800,em:0}, cMod:[1,1.22,1.32,1.38,1.44,1.65] },
+  { e:"炎", n:"煙緋", b:"未熟の玉石", s:"夜泊石", mob:"ゴールドの鴉マーク", book:"黄金", d:2, role:"main", stat:"atk", na:2250, sk:460, br:520, shred:0, buff:{dmg:24,atk:0,em:0}, cMod:[1,1.12,1.18,1.24,1.3,1.44] },
+  { e:"炎", n:"宵宮", b:"陰燃の珠", s:"鳴草", mob:"禁呪の絵巻", book:"浮世", d:0, role:"main", stat:"atk", na:3100, sk:280, br:960, shred:0, buff:{dmg:20,atk:20,em:0}, cMod:[1,1.1,1.2,1.25,1.32,1.58] },
+  { e:"炎", n:"トーマ", b:"陰燃の珠", s:"ユウトウタケ", mob:"ゴールドの鴉マーク", book:"浮世", d:0, role:"sup", stat:"hp", na:420, sk:380, br:650, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.05,1.1,1.15,1.2,1.32] },
+  { e:"炎", n:"ディシア", b:"導光四面体", s:"砂脂蛹", mob:"金織の赤い絹", book:"篤行", d:2, role:"sub", stat:"hp", na:680, sk:720, br:1680, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.18,1.26,1.36,1.44,1.68] },
+  { e:"炎", n:"リネ", b:"帝王の決断", s:"レインボーローズ", mob:"尉官の記章", book:"公平", d:0, role:"main", stat:"atk", na:3350, sk:890, br:1140, shred:0, buff:{dmg:60,atk:0,em:0}, cMod:[1,1.16,1.28,1.4,1.48,1.72] },
+  { e:"炎", n:"シュヴルーズ", b:"原海麟角", s:"ルミドゥースベル", mob:"奇械のコア歯車", book:"秩序", d:2, role:"sup", stat:"hp", na:420, sk:580, br:660, shred:40, buff:{dmg:20,atk:40,em:0}, cMod:[1,1.06,1.12,1.18,1.24,1.42] },
+  { e:"炎", n:"嘉明", b:"帝王の決断", s:"星螺", mob:"スライムのピュレ", book:"繁栄", d:0, role:"main", stat:"atk", na:620, sk:2680, br:660, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.08,1.18,1.24,1.32,1.56] },
+  { e:"炎", n:"アルレッキーノ", b:"金色旋律の断章", s:"レインボーローズ", mob:"尉官の記章", book:"秩序", d:2, role:"main", stat:"atk", na:3850, sk:420, br:980, shred:0, buff:{dmg:40,atk:0,em:0}, cMod:[1,1.24,1.36,1.44,1.52,1.88] },
+  { e:"炎", n:"旅人 (炎)", b:"不要", s:"灼熱の火種", mob:"竜冠戦士の金笛", book:"角逐/焚燼/紛争", d:0, role:"sub", stat:"atk", na:620, sk:980, br:1250, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.12,1.2,1.28,1.36,1.52] },
+  { e:"炎", n:"マーヴィカ", b:"秘源の機構・コア", s:"枯れ葉紫英", mob:"竜冠戦士の金笛", book:"角逐", d:0, role:"main", stat:"atk", na:1200, sk:1650, br:3680, shred:0, buff:{dmg:40,atk:30,em:0}, cMod:[1,1.22,1.35,1.45,1.58,1.95] },
+  { e:"炎", n:"ドゥリン", b:"軍用循環式クーヴァキコア", s:"フロストランプ", mob:"霜刻の徽章", book:"詩文", d:2, role:"main", stat:"atk", na:1650, sk:1850, br:2450, shred:20, buff:{dmg:35,atk:0,em:80}, cMod:[1,1.18,1.3,1.4,1.52,1.82], lunar:true },
+  { e:"炎", n:"ニコ", b:"悪夢の枯骸", s:"琥珀香", mob:"霜刻の徽章", book:"楽園", d:1, role:"sub", stat:"atk", na:680, sk:1750, br:2150, shred:25, buff:{dmg:45,atk:0,em:120}, cMod:[1,1.2,1.34,1.46,1.58,1.88], lunar:true },
 
   // 水元素
-  { e: "水", n: "バーバラ", b: "浄水の心", t: "「自由」の哲学 / 北風のリング", m: 1.0 },
-  { e: "水", n: "行秋", b: "浄水の心", t: "「黄金」の哲学 / 北風のしっぽ", m: 1.2 },
-  { e: "水", n: "モナ", b: "浄水の心", t: "「抗争」の哲学 / 北風のリング", m: 1.1 },
-  { e: "水", n: "タルタリヤ", b: "浄水の心", t: "「自由」の哲学 / 魔王の刃・残片", m: 1.24 },
-  { e: "水", n: "珊瑚宮心海", b: "排他の露", t: "「浮世」の哲学 / 獄炎の蝶", m: 1.12 },
-  { e: "水", n: "神里綾人", b: "排他の露", t: "「風雅」の哲学 / 凶将の手眼", m: 1.24 },
-  { e: "水", n: "夜蘭", b: "符文の歯車", t: "「繁栄」の哲学 / 鍍金の鱗", m: 1.28 },
-  { e: "水", n: "キャンディス", b: "導光四面体", t: "「忠言」の哲学 / 禍神の禊涙", m: 1.02 },
-  { e: "水", n: "ニィロウ", b: "永続コア", t: "「篤行」の哲学 / 禍神の禊涙", m: 1.22 },
-  { e: "水", n: "ヌヴィレット", b: "原海麟角", t: "「公平」の哲学 / 亘古の黒き羽", m: 1.40 },
-  { e: "水", n: "フリーナ", b: "超越に至らぬ水", t: "「正義」の哲学 / 光なき質塊", m: 1.35 },
-  { e: "水", n: "旅人 (水)", b: "不要 (冒険ランク報酬)", t: "「公平」「正義」「秩序」 / 亘古の黒き羽", m: 1.0 },
-  { e: "水", n: "シグウィン", b: "超越に至らぬ水", t: "「公平」の哲学 / 光なき渦の眼", m: 1.1 },
-  { e: "水", n: "ムアラニ", b: "マーク・オブ・ザ・バインディング", t: "「角逐」の哲学 / 光なき質塊", m: 1.36 },
-  { e: "水", n: "ダリア", b: "超越に至らぬ水", t: "「詩文」の哲学 / 昇揚のサンプル・騎士", m: 1.12 },
-  { e: "水", n: "コロンビーナ", b: "月影の結晶核", t: "「月光」の哲学 / 蒼白の聖冠", m: 1.38 },
-
+  { e:"水", n:"バーバラ", b:"浄水の心", s:"慕風のマッシュルーム", mob:"禁呪の絵巻", book:"自由", d:0, role:"sup", stat:"hp", na:420, sk:280, br:0, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.05,1.1,1.14,1.18,1.25] },
+  { e:"水", n:"行秋", b:"浄水の心", s:"霓裳花", mob:"その他敵素材", book:"黄金", d:2, role:"sub", stat:"atk", na:480, sk:720, br:2850, shred:15, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.22,1.32,1.38,1.55] },
+  { e:"水", n:"モナ", b:"浄水の心", s:"慕風のマッシュルーム", mob:"原素花の蜜", book:"抗争", d:1, role:"sup", stat:"atk", na:460, sk:420, br:796, shred:0, buff:{dmg:60,atk:0,em:0}, cMod:[1,1.12,1.22,1.3,1.38,1.48] },
+  { e:"水", n:"タルタリヤ", b:"浄水の心", s:"星螺", mob:"尉官の記章", book:"自由", d:0, role:"main", stat:"atk", na:820, sk:2250, br:1180, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.18,1.28,1.36,1.5] },
+  { e:"水", n:"珊瑚宮心海", b:"排他の露", s:"珊瑚真珠", mob:"その他敵素材", book:"浮世", d:0, role:"sup", stat:"hp", na:1150, sk:640, br:920, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.12,1.18,1.26,1.32,1.45] },
+  { e:"水", n:"神里綾人", b:"排他の露", s:"緋櫻毬", mob:"名刀の鍔", book:"風雅", d:1, role:"main", stat:"atk", na:680, sk:2550, br:1050, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.14,1.26,1.32,1.42,1.68] },
+  { e:"水", n:"夜蘭", b:"符文の歯車", s:"星螺", mob:"尉官の記章", book:"繁栄", d:0, role:"sub", stat:"hp", na:520, sk:680, br:3150, shred:0, buff:{dmg:35,atk:0,em:0}, cMod:[1,1.12,1.26,1.38,1.46,1.88] },
+  { e:"水", n:"キャンディス", b:"導光四面体", s:"赤念の実", mob:"金織の赤い絹", book:"忠言", d:0, role:"sup", stat:"hp", na:480, sk:460, br:540, shred:0, buff:{dmg:35,atk:0,em:0}, cMod:[1,1.08,1.14,1.2,1.26,1.38] },
+  { e:"水", n:"ニィロウ", b:"永続コア", s:"パティサラ", mob:"その他敵素材", book:"篤行", d:2, role:"sub", stat:"hp", na:480, sk:860, br:1120, shred:0, buff:{dmg:0,atk:0,em:100}, cMod:[1,1.12,1.22,1.3,1.38,1.62] },
+  { e:"水", n:"ヌヴィレット", b:"原海駿の角", s:"ルエトワール", mob:"色変わりの結晶", book:"公平", d:0, role:"main", stat:"hp", na:3650, sk:420, br:860, shred:0, buff:{dmg:30,atk:0,em:0}, cMod:[1,1.24,1.36,1.44,1.52,1.86] },
+  { e:"水", n:"フリーナ", b:"超越に至らぬ水", s:"湖光の鈴蘭", mob:"原素花の蜜", book:"正義", d:1, role:"sub", stat:"hp", na:520, sk:2850, br:580, shred:0, buff:{dmg:75,atk:0,em:0}, cMod:[1,1.18,1.42,1.52,1.6,1.92] },
+  { e:"水", n:"旅人 (水)", b:"不要", s:"湖光の鈴蘭", mob:"色変わりの結晶", book:"公平/正義/秩序", d:0, role:"sub", stat:"atk", na:480, sk:680, br:720, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.06,1.12,1.18,1.24,1.32] },
+  { e:"水", n:"シグウィン", b:"超越に至らぬ水", s:"ロマリタイムフラワー", mob:"色変わりの結晶", book:"公平", d:0, role:"sup", stat:"hp", na:420, sk:480, br:1250, shred:0, buff:{dmg:25,atk:0,em:0}, cMod:[1,1.15,1.25,1.32,1.4,1.65] },
+  { e:"水", n:"ムアラニ", b:"祝福の縛印", s:"波しぶきのエラ", mob:"竜冠戦士の金笛", book:"角逐", d:0, role:"main", stat:"hp", na:520, sk:3150, br:1420, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.25,1.38,1.48,1.56,1.88] },
+  { e:"水", n:"ダリア", b:"秘源の機構・統御デバイス", s:"小灯草", mob:"歴戦の矢先", book:"詩文", d:2, role:"sup", stat:"hp", na:450, sk:580, br:820, shred:0, buff:{dmg:20,atk:15,em:0}, cMod:[1,1.1,1.18,1.25,1.32,1.48] },
+  { e:"水", n:"アイノ", b:"精密クーヴァキダック金型", s:"携行型ベアリング", mob:"精巧な駆動軸", book:"楽園", d:1, role:"sup", stat:"em", na:480, sk:740, br:980, shred:0, buff:{dmg:30,atk:0,em:140}, cMod:[1,1.15,1.28,1.38,1.48,1.72], lunar:true },
+  { e:"水", n:"コロンビーナ", b:"万照の輝角", s:"ヴィンテル草", mob:"スライムのピュレ", book:"月光", d:0, role:"sub", stat:"hp", na:680, sk:2750, br:1950, shred:20, buff:{dmg:45,atk:0,em:120}, cMod:[1,1.22,1.38,1.48,1.6,1.95], lunar:true },
+  { e:"水", n:"ヴォジャニーツァ", b:"炎中不滅の枝", s:"フロストフラワー", mob:"合成獣の原生結合コア", book:"不屈", d:0, role:"main", stat:"hp", na:2250, sk:1850, br:2450, shred:15, buff:{dmg:40,atk:0,em:100}, cMod:[1,1.2,1.34,1.46,1.58,1.88], lunar:true },
   // 雷元素
-  { e: "雷", n: "リサ", b: "雷光のプリズム", t: "「詩文」の哲学 / 東風の爪", m: 1.05 },
-  { e: "雷", n: "レザー", b: "雷光のプリズム", t: "「抗争」の哲学 / 東風の爪", m: 1.08 },
-  { e: "雷", n: "フィッシュル", b: "雷光のプリズム", t: "「詩文」の哲学 / 北風の魂", m: 1.2 },
-  { e: "雷", n: "北斗", b: "雷光のプリズム", t: "「黄金」の哲学 / 東風の吐息", m: 1.15 },
-  { e: "雷", n: "刻晴", b: "雷光のプリズム", t: "「繁栄」の哲学 / 北風のリング", m: 1.2 },
-  { e: "雷", n: "旅人 (雷)", b: "不要 (冒険ランク報酬)", t: "「浮世」「風雅」「天光」 / 龍王の冠", m: 1.0 },
-  { e: "雷", n: "雷電将軍", b: "雷霆の珠", t: "「天光」の哲学 / 溶滅の刻", m: 1.32 },
-  { e: "雷", n: "九条裟羅", b: "雷霆の珠", t: "「風雅」の哲学 / 灰燼の心", m: 1.08 },
-  { e: "雷", n: "八重神子", b: "ドラゴエアの偽ヒレ", t: "「天光」の哲学 / 万劫の真意", m: 1.24 },
-  { e: "雷", n: "久岐忍", b: "符文の歯車", t: "「風雅」の哲学 / 禍神の禊涙", m: 1.15 },
-  { e: "雷", n: "ドリー", b: "蔵雷の実", t: "「創意」の哲学 / 血玉の枝", m: 1.0 },
-  { e: "雷", n: "セノ", b: "蔵雷の実", t: "「忠言」の哲学 / 凶将の手眼", m: 1.24 },
-  { e: "雷", n: "クロリンデ", b: "原海麟角", t: "「正義」の哲学 / 亘古の黒き羽", m: 1.35 },
-  { e: "雷", n: "セトス", b: "凝雲の鱗甲", t: "「篤行」の哲学 / 空行の虚鈴", m: 1.18 },
-  { e: "雷", n: "オロルン", b: "マーク・オブ・ザ・バインディング", t: "「焚燼」の哲学 / 光なき絹糸", m: 1.16 },
-  { e: "雷", n: "ヴァレサ", b: "秘源の機構・コア", t: "「紛争」の哲学 / 蝕滅の陽炎", m: 1.32 },
-  { e: "雷", n: "イアンサ", b: "深邃の鉤爪", t: "「角逐」の哲学 / 蝕滅の陽炎", m: 1.14 },
+  { e:"雷", n:"リサ", b:"雷光のプリズム", s:"ヴァルベリー", mob:"スライムのピュレ", book:"詩文", d:2, role:"sub", stat:"atk", na:540, sk:880, br:1250, shred:15, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.16,1.24,1.32,1.48] },
+  { e:"雷", n:"レザー", b:"雷光のプリズム", s:"ググプラム", mob:"その他敵素材", book:"抗争", d:1, role:"main", stat:"atk", na:1950, sk:540, br:880, shred:15, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.1,1.16,1.24,1.3,1.44] },
+  { e:"雷", n:"フィッシュル", b:"雷光のプリズム", s:"イグサ", mob:"歴戦の矢先", book:"詩文", d:2, role:"sub", stat:"atk", na:460, sk:2350, br:580, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.1,1.2,1.3,1.38,1.58] },
+  { e:"雷", n:"北斗", b:"雷光のプリズム", s:"夜泊石", mob:"ゴールドの鴉マーク", book:"黄金", d:2, role:"sub", stat:"atk", na:520, sk:780, br:2450, shred:15, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.22,1.28,1.36,1.52] },
+  { e:"雷", n:"刻晴", b:"雷光のプリズム", s:"石珀", mob:"原素花の蜜", book:"繁栄", d:0, role:"main", stat:"atk", na:2150, sk:520, br:980, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.1,1.18,1.26,1.34,1.5] },
+  { e:"雷", n:"旅人 (雷)", b:"不要", s:"鳴草", mob:"名刀の鍔", book:"浮世/風雅/天光", d:0, role:"sup", stat:"atk", na:450, sk:420, br:680, shred:15, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.06,1.12,1.18,1.24,1.32] },
+  { e:"雷", n:"雷電将軍", b:"雷霆の便り", s:"天雲草の実", mob:"名刀の鍔", book:"天光", d:2, role:"main", stat:"atk", na:560, sk:520, br:2950, shred:0, buff:{dmg:27,atk:0,em:0}, cMod:[1,1.12,1.48,1.58,1.65,1.82] },
+  { e:"雷", n:"九条裟羅", b:"雷霆の便り", s:"血斛", mob:"その他敵素材", book:"風雅", d:1, role:"sup", stat:"atk", na:420, sk:460, br:980, shred:0, buff:{dmg:0,atk:680,em:0}, cMod:[1,1.06,1.14,1.2,1.26,1.55] },
+  { e:"雷", n:"八重神子", b:"ドラゴエアのニセヒレ", s:"ウミレイシ", mob:"名刀の鍔", book:"天光", d:2, role:"sub", stat:"atk", na:520, sk:2150, br:1680, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.1,1.25,1.34,1.46,1.78] },
+  { e:"雷", n:"久岐忍", b:"符文の歯車", s:"鳴草", mob:"その他敵素材", book:"風雅", d:1, role:"sup", stat:"em", na:420, sk:460, br:680, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.06,1.12,1.18,1.24,1.35] },
+  { e:"雷", n:"ドリー", b:"隠雷の実", s:"カルパラタ蓮", mob:"金織の赤い絹", book:"創意", d:1, role:"sup", stat:"hp", na:440, sk:480, br:620, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.06,1.12,1.18,1.24,1.36] },
+  { e:"雷", n:"セノ", b:"隠雷の実", s:"聖金虫", mob:"禁呪の絵巻", book:"忠言", d:0, role:"main", stat:"atk", na:580, sk:720, br:2650, shred:0, buff:{dmg:20,atk:0,em:100}, cMod:[1,1.12,1.26,1.34,1.42,1.68] },
+  { e:"雷", n:"クロリンデ", b:"原海麟角", s:"ルミドゥースベル", mob:"色変わりの結晶", book:"正義", d:1, role:"main", stat:"atk", na:680, sk:3250, br:1180, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.22,1.36,1.46,1.56,1.88] },
+  { e:"雷", n:"セトス", b:"凝雲の鱗甲", s:"サングイト", mob:"金織の赤い絹", book:"篤行", d:2, role:"main", stat:"em", na:2450, sk:420, br:680, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.12,1.2,1.28,1.36,1.56] },
+  { e:"雷", n:"オロルン", b:"祝福の縛印", s:"蛍光ツノキノコ", mob:"覇道の牙", book:"焚燼", d:1, role:"sub", stat:"atk", na:460, sk:680, br:1350, shred:0, buff:{dmg:40,atk:0,em:0}, cMod:[1,1.12,1.22,1.3,1.38,1.58] },
+  { e:"雷", n:"ヴァレサ", b:"龍像の無智なるコア", s:"岩裂の花", mob:"覇道の牙", book:"紛争", d:2, role:"main", stat:"atk", na:2850, sk:880, br:1350, shred:0, buff:{dmg:35,atk:0,em:0}, cMod:[1,1.2,1.34,1.44,1.54,1.82] },
+  { e:"雷", n:"イアンサ", b:"深邃の葉芯", s:"燃素の結晶", mob:"竜冠戦士の金笛", book:"角逐", d:0, role:"sup", stat:"atk", na:480, sk:620, br:840, shred:0, buff:{dmg:25,atk:720,em:0}, cMod:[1,1.12,1.22,1.3,1.38,1.56] },
+  { e:"雷", n:"イネファ", b:"秘源の蓄圧機", s:"蛍光ツノキノコ", mob:"竜冠戦士の金笛", book:"紛争", d:2, role:"sub", stat:"atk", na:580, sk:1650, br:1950, shred:20, buff:{dmg:35,atk:0,em:100}, cMod:[1,1.18,1.3,1.4,1.52,1.8], lunar:true },
+  { e:"雷", n:"フリンズ", b:"精密クーヴァキダック金型", s:"フロストランプ", mob:"精巧な駆動軸", book:"流浪", d:0, role:"main", stat:"atk", na:1150, sk:2950, br:1550, shred:25, buff:{dmg:35,atk:0,em:120}, cMod:[1,1.24,1.4,1.5,1.62,1.94], lunar:true },
+  { e:"雷", n:"アリョーシャ", b:"空を泳ぐものの尾", s:"フロック草", mob:"合成獣の原生結合コア", book:"不屈", d:1, role:"main", stat:"atk", na:2350, sk:1550, br:1850, shred:20, buff:{dmg:40,atk:0,em:80}, cMod:[1,1.22,1.36,1.46,1.58,1.9], lunar:true },
+  { e:"雷", n:"バレリー", b:"空を泳ぐものの尾", s:"フェイヨモギ", mob:"幻光の晶鱗石", book:"栄光", d:2, role:"sub", stat:"atk", na:620, sk:1950, br:1750, shred:25, buff:{dmg:35,atk:0,em:120}, cMod:[1,1.2,1.34,1.46,1.58,1.88], lunar:true },
+  { e:"雷", n:"ミティヤ", b:"砕けたアンカー", s:"晶石カサキノコ", mob:"合成獣の原生結合コア", book:"慈愛", d:0, role:"sup", stat:"em", na:480, sk:880, br:1150, shred:20, buff:{dmg:40,atk:0,em:180}, cMod:[1,1.18,1.32,1.42,1.54,1.82], lunar:true },
+  // 氷元素（オデット・サンドローネ・ローエン・アナスターシャ・ダニカ収録）
+  { e:"氷", n:"ガイア", b:"極寒のコア", s:"ドドリアン", mob:"ゴールドの鴉マーク", book:"詩文", d:2, role:"sub", stat:"atk", na:520, sk:580, br:1480, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.1,1.18,1.24,1.32,1.52] },
+  { e:"氷", n:"重雲", b:"極寒のコア", s:"石珀", mob:"その他敵素材", book:"勤労", d:1, role:"sub", stat:"atk", na:540, sk:480, br:960, shred:10, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.16,1.22,1.3,1.46] },
+  { e:"氷", n:"七七", b:"極寒のコア", s:"琉璃袋", mob:"禁呪の絵巻", book:"繁栄", d:0, role:"sup", stat:"atk", na:480, sk:420, br:540, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.05,1.1,1.14,1.18,1.26] },
+  { e:"氷", n:"ディオナ", b:"極寒のコア", s:"ドドリアン", mob:"歴戦の矢先", book:"自由", d:0, role:"sup", stat:"hp", na:420, sk:460, br:520, shred:0, buff:{dmg:0,atk:0,em:200}, cMod:[1,1.05,1.1,1.14,1.18,1.38] },
+  { e:"氷", n:"甘雨", b:"極寒のコア", s:"清心", mob:"原素花の蜜", book:"勤労", d:1, role:"main", stat:"atk", na:2650, sk:480, br:1450, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.16,1.24,1.32,1.42,1.66] },
+  { e:"氷", n:"ロサリア", b:"極寒のコア", s:"ヴァルベリー", mob:"尉官の記章", book:"詩文", d:2, role:"sub", stat:"atk", na:540, sk:520, br:1380, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.16,1.24,1.32,1.46] },
+  { e:"氷", n:"エウルア", b:"凝結の華", s:"蒲公英の種", mob:"その他敵素材", book:"抗争", d:1, role:"main", stat:"atk", na:1650, sk:680, br:2750, shred:25, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.14,1.24,1.32,1.4,1.82] },
+  { e:"氷", n:"神里綾華", b:"恒常からくりの芯", s:"緋櫻毬", mob:"名刀の鍔", book:"風雅", d:1, role:"main", stat:"atk", na:1150, sk:620, br:3350, shred:0, buff:{dmg:30,atk:0,em:0}, cMod:[1,1.1,1.22,1.38,1.52,1.76] },
+  { e:"氷", n:"アーロイ", b:"凝結の華", s:"晶化骨髄", mob:"その他敵素材", book:"自由", d:0, role:"sub", stat:"atk", na:680, sk:540, br:780, shred:0, buff:{dmg:15,atk:12,em:0}, cMod:[1,1,1,1,1,1] },
+  { e:"氷", n:"申鶴", b:"ドラゴエアのニセヒレ", s:"清心", mob:"原素花の蜜", book:"繁栄", d:0, role:"sup", stat:"atk", na:480, sk:520, br:740, shred:15, buff:{dmg:30,atk:650,em:0}, cMod:[1,1.16,1.24,1.32,1.4,1.75] },
+  { e:"氷", n:"レイラ", b:"永続コア", s:"サウマラタ蓮", mob:"禁呪の絵巻", book:"創意", d:1, role:"sup", stat:"hp", na:420, sk:580, br:680, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.08,1.14,1.2,1.28,1.42] },
+  { e:"氷", n:"ミカ", b:"蒼礫蕊羽", s:"ググプラム", mob:"尉官の記章", book:"詩文", d:2, role:"sup", stat:"hp", na:420, sk:380, br:0, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.06,1.12,1.18,1.24,1.42] },
+  { e:"氷", n:"フレミネ", b:"奇械部品・コペリウス", s:"ロマリタイムフラワー", mob:"色変わりの結晶", book:"正義", d:1, role:"main", stat:"atk", na:1650, sk:1450, br:680, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.1,1.18,1.26,1.34,1.54] },
+  { e:"氷", n:"リオセスリ", b:"トゥールビヨン装置", s:"探測ユニット・子機", mob:"奇械のコア歯車", book:"秩序", d:2, role:"main", stat:"atk", na:2950, sk:320, br:1080, shred:0, buff:{dmg:30,atk:20,em:0}, cMod:[1,1.25,1.36,1.44,1.52,1.88] },
+  { e:"氷", n:"シャルロット", b:"トゥールビヨン装置", s:"蒼晶螺", mob:"奇械のコア歯車", book:"正義", d:1, role:"sup", stat:"atk", na:420, sk:460, br:680, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.08,1.14,1.2,1.26,1.38] },
+  { e:"氷", n:"シトラリ", b:"謎土の護符", s:"謎霊の結晶", mob:"竜冠戦士の金笛", book:"焚燼", d:1, role:"sup", stat:"em", na:480, sk:680, br:1120, shred:20, buff:{dmg:40,atk:0,em:120}, cMod:[1,1.22,1.38,1.48,1.58,1.86] },
+  { e:"氷", n:"スカーク", b:"深邃の葉芯", s:"虚界の結晶", mob:"覇道の牙", book:"紛争", d:2, role:"main", stat:"atk", na:2650, sk:1450, br:2450, shred:0, buff:{dmg:45,atk:0,em:0}, cMod:[1,1.24,1.38,1.48,1.6,1.94] },
+  { e:"氷", n:"オデット", b:"炎中不滅の枝", s:"フロストフラワー", mob:"幻光の晶鱗石", book:"慈愛", d:0, role:"sub", stat:"atk", na:580, sk:1750, br:1950, shred:20, buff:{dmg:35,atk:0,em:100}, cMod:[1,1.2,1.34,1.44,1.56,1.86], lunar:true },
+  { e:"氷", n:"サンドローネ", b:"堕天の羽", s:"探測ユニット・子機", mob:"精巧な駆動軸", book:"流浪", d:2, role:"main", stat:"atk", na:1950, sk:2450, br:1850, shred:15, buff:{dmg:40,atk:25,em:0}, cMod:[1,1.22,1.36,1.48,1.6,1.92], lunar:true },
+  { e:"氷", n:"ローエン", b:"稜光の断尾", s:"フェザーモス", mob:"歴戦の矢先", book:"抗争", d:1, role:"sub", stat:"atk", na:620, sk:1450, br:1680, shred:20, buff:{dmg:30,atk:0,em:0}, cMod:[1,1.18,1.3,1.4,1.52,1.8], lunar:true },
+  { e:"氷", n:"アナスターシャ (氷神)", b:"砕けたアンカー", s:"フェイヨモギ", mob:"合成獣の原生結合コア", book:"慈愛", d:0, role:"sub", stat:"atk", na:750, sk:2850, br:2650, shred:30, buff:{dmg:65,atk:25,em:100}, cMod:[1,1.26,1.44,1.56,1.68,2.05], lunar:true },
+  { e:"氷", n:"ダニカ", b:"新ボス素材 (Ver.7.3)", s:"フロック草", mob:"幻光の晶鱗石", book:"栄光", d:1, role:"sup", stat:"atk", na:540, sk:1350, br:1680, shred:25, buff:{dmg:45,atk:35,em:0}, cMod:[1,1.18,1.32,1.42,1.54,1.84], lunar:true },
 
-  // 氷元素
-  { e: "氷", n: "ガイア", b: "極寒のコア", t: "「詩文」の哲学 / 北風の魂", m: 1.08 },
-  { e: "氷", n: "重雲", b: "極寒のコア", t: "「勤労」の哲学 / 東風の吐息", m: 1.06 },
-  { e: "氷", n: "七七", b: "極寒のコア", t: "「繁栄」の哲学 / 北風のしっぽ", m: 1.0 },
-  { e: "氷", n: "ディオナ", b: "極寒のコア", t: "「自由」の哲学 / 魔王の刃・残片", m: 1.0 },
-  { e: "氷", n: "甘雨", b: "極寒のコア", t: "「勤労」の哲学 / 武煉の魂・孤影", m: 1.26 },
-  { e: "氷", n: "ロサリア", b: "極寒のコア", t: "「詩文」の哲学 / 武煉の魂・孤影", m: 1.1 },
-  { e: "氷", n: "エウルア", b: "凝結の華", t: "「抗争」の哲学 / 龍王の冠", m: 1.24 },
-  { e: "氷", n: "神里綾華", b: "恒常からくりの芯", t: "「風雅」の哲学 / 血玉の枝", m: 1.30 },
-  { e: "氷", n: "アーロイ", b: "凝結の華", t: "「自由」の哲学 / 溶滅の刻", m: 1.02 },
-  { e: "氷", n: "申鶴", b: "ドラゴエアの偽ヒレ", t: "「繁栄」の哲学 / 獄炎の蝶", m: 1.15 },
-  { e: "氷", n: "レイラ", b: "永続コア", t: "「創意」の哲学 / 無心の淵鏡", m: 1.05 },
-  { e: "氷", n: "ミカ", b: "蒼礫蕊羽", t: "「詩文」の哲学 / 無心の淵鏡", m: 1.05 },
-  { e: "氷", n: "フレミネ", b: "奇械部品・コッペリア", t: "「正義」の哲学 / 亘古の黒き羽", m: 1.14 },
-  { e: "氷", n: "リオセスリ", b: "トゥールビヨン装置", t: "「秩序」の哲学 / 亘古の黒き羽", m: 1.30 },
-  { e: "氷", n: "シャルロット", b: "トゥールビヨン装置", t: "「正義」の哲学 / 光なき絹糸", m: 1.05 },
-  { e: "氷", n: "シトラリ", b: "謎霊の護符", t: "「焚燼」の哲学 / 否定と裁断", m: 1.24 },
-  { e: "氷", n: "スカーク", b: "深淵の星核", t: "「紛争」の哲学 / 昇揚のサンプル・駒", m: 1.38 },
-  { e: "氷", n: "アナスターシャ (氷神)", b: "至冬の氷冠", t: "「蒼氷」の哲学 / 蒼白の聖冠", m: 1.45 },
-  { e: "氷", n: "ダニカ", b: "凍てつく星核", t: "「雪原」の哲学 / 蒼白の聖冠", m: 1.28 },
-  // 岩元素
-  { e: "岩", n: "ノエル", b: "玄岩の塔", t: "「抗争」の哲学 / 東風の爪", m: 1.15 },
-  { e: "岩", n: "凝光", b: "玄岩の塔", t: "「繁栄」の哲学 / 北風の魂", m: 1.14 },
-  { e: "岩", n: "鍾離", b: "玄岩の塔", t: "「黄金」の哲学 / 呑天の鯨・只角", m: 1.18 },
-  { e: "岩", n: "アルベド", b: "玄岩の塔", t: "「詩文」の哲学 / 呑天の鯨・只角", m: 1.15 },
-  { e: "岩", n: "旅人 (岩)", b: "不要 (冒険ランク報酬)", t: "「繁栄」「勤労」「黄金」 / 北風のしっぽ", m: 1.05 },
-  { e: "岩", n: "ゴロー", b: "恒常からくりの芯", t: "「天光」の哲学 / 溶滅の刻", m: 1.05 },
-  { e: "岩", n: "荒瀧一斗", b: "獣域王器", t: "「風雅」の哲学 / 灰燼の心", m: 1.26 },
-  { e: "岩", n: "雲菫", b: "獣域王器", t: "「勤労」の哲学 / 灰燼の心", m: 1.06 },
-  { e: "岩", n: "ナヴィア", b: "奇械部品・コペルニクス", t: "「公平」の哲学 / 光なき絹糸", m: 1.34 },
-  { e: "岩", n: "千織", b: "奇械部品・コペルニクス", t: "「天光」の哲学 / 光なき絹糸", m: 1.26 },
-  { e: "岩", n: "シロネン", b: "秘源の機構・コア", t: "「焚燼」の哲学 / 無心の淵鏡", m: 1.22 },
-  { e: "岩", n: "カチーナ", b: "過熟の炎榴", t: "「紛争」の哲学 / 残火の燈燭", m: 1.06 },
-  { e: "岩", n: "シハク", b: "白夜の晶核", t: "「月光」の哲学 / 蒼白の聖冠", m: 1.36 },
-  { e: "岩", n: "イルーガ", b: "白夜の晶核", t: "「秩序」の哲学 / 蒼白の聖冠", m: 1.16 },
+  // 岩元素（イルーガ・茲白・リンネア収録）
+  { e:"岩", n:"ノエル", b:"玄岩の塔", s:"ヴァルベリー", mob:"その他敵素材", book:"抗争", d:1, role:"main", stat:"def", na:2150, sk:420, br:680, shred:0, buff:{dmg:15,atk:1200,em:0}, cMod:[1,1.08,1.16,1.22,1.28,1.62] },
+  { e:"岩", n:"凝光", b:"玄岩の塔", s:"琉璃百合", mob:"尉官の記章", book:"繁栄", d:0, role:"main", stat:"atk", na:1650, sk:580, br:1250, shred:0, buff:{dmg:12,atk:0,em:0}, cMod:[1,1.1,1.18,1.24,1.32,1.52] },
+  { e:"岩", n:"鍾離", b:"玄岩の塔", s:"石珀", mob:"スライムのピュレ", book:"黄金", d:2, role:"sup", stat:"hp", na:480, sk:460, br:1080, shred:20, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.06,1.14,1.2,1.26,1.38] },
+  { e:"岩", n:"アルベド", b:"玄岩の塔", s:"セシリアの花", mob:"禁呪の絵巻", book:"詩文", d:2, role:"sub", stat:"def", na:420, sk:1950, br:880, shred:0, buff:{dmg:0,atk:0,em:125}, cMod:[1,1.08,1.2,1.28,1.38,1.54] },
+  { e:"岩", n:"旅人 (岩)", b:"不要", s:"風車アスター", mob:"その他敵素材", book:"繁栄/勤労/黄金", d:0, role:"sub", stat:"atk", na:520, sk:880, br:1120, shred:0, buff:{dmg:0,atk:0,em:0}, cMod:[1,1.1,1.18,1.24,1.3,1.42] },
+  { e:"岩", n:"ゴロー", b:"恒常からくりの芯", s:"珊瑚真珠", mob:"その他敵素材", book:"天光", d:2, role:"sup", stat:"def", na:420, sk:380, br:580, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.06,1.14,1.2,1.26,1.48] },
+  { e:"岩", n:"荒瀧一斗", b:"獣域王器", s:"オニカブトムシ", mob:"スライムのピュレ", book:"風雅", d:1, role:"main", stat:"def", na:2750, sk:680, br:520, shred:0, buff:{dmg:20,atk:1400,em:0}, cMod:[1,1.14,1.24,1.32,1.4,1.78] },
+  { e:"岩", n:"雲菫", b:"獣域王器", s:"琉璃百合", mob:"その他敵素材", book:"勤労", d:1, role:"sup", stat:"def", na:420, sk:680, br:480, shred:0, buff:{dmg:35,atk:0,em:0}, cMod:[1,1.08,1.16,1.22,1.28,1.46] },
+  { e:"岩", n:"ナヴィア", b:"奇械部品・コペルニクス", s:"初露の源", mob:"色変わりの結晶", book:"公平", d:0, role:"main", stat:"atk", na:1150, sk:2850, br:1250, shred:0, buff:{dmg:40,atk:40,em:0}, cMod:[1,1.16,1.28,1.38,1.48,1.86] },
+  { e:"岩", n:"千織", b:"奇械部品・コペルニクス", s:"血斛", mob:"その他敵素材", book:"天光", d:2, role:"sub", stat:"def", na:680, sk:2450, br:980, shred:0, buff:{dmg:20,atk:0,em:0}, cMod:[1,1.24,1.36,1.44,1.52,1.92] },
+  { e:"岩", n:"シロネン", b:"秘源の機構・コア", s:"灼熱の火種", mob:"竜冠戦士の金笛", book:"焚燼", d:1, role:"sup", stat:"def", na:580, sk:680, br:840, shred:36, buff:{dmg:40,atk:0,em:0}, cMod:[1,1.14,1.34,1.42,1.5,1.76] },
+  { e:"岩", n:"カチーナ", b:"祝福の縛印", s:"ケネパベリー", mob:"竜冠戦士の金笛", book:"紛争", d:2, role:"sub", stat:"def", na:420, sk:980, br:680, shred:0, buff:{dmg:40,atk:0,em:0}, cMod:[1,1.08,1.16,1.22,1.28,1.42] },
+  { e:"岩", n:"イルーガ", b:"軍用循環式クーヴァキコア", s:"琥珀香", mob:"精巧な駆動軸", book:"楽園", d:1, role:"sup", stat:"def", na:480, sk:720, br:980, shred:25, buff:{dmg:35,atk:0,em:120}, cMod:[1,1.16,1.28,1.38,1.48,1.76], lunar:true },
+  { e:"岩", n:"茲白", b:"悪夢の枯骸", s:"琉璃百合", mob:"霜刻の徽章", book:"黄金", d:2, role:"main", stat:"def", na:2650, sk:1450, br:1680, shred:0, buff:{dmg:45,atk:0,em:80}, cMod:[1,1.24,1.38,1.48,1.6,1.95], lunar:true },
+  { e:"岩", n:"リンネア", b:"堕天の羽", s:"フェザーモス", mob:"霜刻の徽章", book:"流浪", d:2, role:"sup", stat:"em", na:480, sk:1250, br:1480, shred:20, buff:{dmg:40,atk:0,em:200}, cMod:[1,1.18,1.32,1.42,1.54,1.82], lunar:true },
 
-  // 草元素
-  { e: "草", n: "旅人 (草)", b: "不要 (冒険ランク報酬)", t: "「忠言」「創意」「篤行」 / 凶将の手眼", m: 1.12 },
-  { e: "草", n: "ティナリ", b: "茸王の鉤状のくちばし", t: "「忠言」の哲学 / 万劫の真意", m: 1.24 },
-  { e: "草", n: "コレイ", b: "茸王の鉤状のくちばし", t: "「篤行」の哲学 / 禍神の禊涙", m: 1.05 },
-  { e: "草", n: "ナヒーダ", b: "滅諍の蔓", t: "「創意」の哲学 / 傀儡の糸", m: 1.32 },
-  { e: "草", n: "アルハイゼン", b: "蒼礫蕊羽", t: "「創意」の哲学 / 無心の淵鏡", m: 1.35 },
-  { e: "草", n: "ヨォーヨ", b: "滅諍の蔓", t: "「勤労」の哲学 / 空行の虚鈴", m: 1.05 },
-  { e: "草", n: "カーヴェ", b: "滅諍の蔓", t: "「創意」の哲学 / 始まりの刹那", m: 1.12 },
-  { e: "草", n: "白朮", b: "常闇の輪", t: "「黄金」の哲学 / 始まりの刹那", m: 1.12 },
-  { e: "草", n: "綺良々", b: "常闇の輪", t: "「浮世」の哲学 / 始まりの刹那", m: 1.05 },
-  { e: "草", n: "エミリエ", b: "金色旋律の断章", t: "「秩序」の哲学 / 絹織りの羽", m: 1.28 },
-  { e: "草", n: "キィニチ", b: "過熟の炎榴", t: "「焚燼」の哲学 / 否定と裁断", m: 1.35 },
-  { e: "草", n: "リンネア", b: "古樹の霊核", t: "「創意」の哲学 / 昇揚のサンプル", m: 1.25 }
+  // 草元素（ラウマ・ネフェル収録）
+  { e:"草", n:"旅人 (草)", b:"不要", s:"サウマラタ蓮", mob:"その他敵素材", book:"忠言/創意/篤行", d:0, role:"sub", stat:"em", na:450, sk:540, br:1150, shred:0, buff:{dmg:12,atk:0,em:60}, cMod:[1,1.08,1.16,1.22,1.28,1.42] },
+  { e:"草", n:"ティナリ", b:"茸王の鉤状のくちばし", s:"サウマラタ蓮", mob:"その他敵素材", book:"忠言", d:0, role:"main", stat:"atk", na:1950, sk:420, br:1350, shred:0, buff:{dmg:30,atk:0,em:50}, cMod:[1,1.14,1.22,1.3,1.38,1.68] },
+  { e:"草", n:"コレイ", b:"茸王の鉤状のくちばし", s:"ルッカデヴァータダケ", mob:"歴戦の矢先", book:"篤行", d:2, role:"sub", stat:"atk", na:420, sk:520, br:880, shred:0, buff:{dmg:0,atk:0,em:60}, cMod:[1,1.08,1.14,1.2,1.28,1.44] },
+  { e:"草", n:"ナヒーダ", b:"滅諍の蔓", s:"カルパラタ蓮", mob:"その他敵素材", book:"創意", d:1, role:"sub", stat:"em", na:580, sk:2450, br:420, shred:0, buff:{dmg:24,atk:0,em:250}, cMod:[1,1.18,1.38,1.46,1.54,1.88] },
+  { e:"草", n:"アルハイゼン", b:"蒼礫蕊羽", s:"砂脂蛹", mob:"金織の赤い絹", book:"創意", d:1, role:"main", stat:"atk", na:1450, sk:2450, br:1350, shred:0, buff:{dmg:35,atk:0,em:0}, cMod:[1,1.12,1.24,1.34,1.42,1.76] },
+  { e:"草", n:"ヨォーヨ", b:"滅諍の蔓", s:"絶雲の唐辛子", mob:"スライムのピュレ", book:"勤労", d:1, role:"sup", stat:"hp", na:420, sk:480, br:680, shred:0, buff:{dmg:15,atk:0,em:0}, cMod:[1,1.08,1.14,1.2,1.26,1.38] },
+  { e:"草", n:"カーヴェ", b:"滅諍の蔓", s:"悼霊花", mob:"その他敵素材", book:"創意", d:1, role:"main", stat:"em", na:1450, sk:480, br:580, shred:0, buff:{dmg:25,atk:0,em:100}, cMod:[1,1.1,1.18,1.24,1.32,1.48] },
+  { e:"草", n:"白朮", b:"常闇の輪", s:"琉璃袋", mob:"その他敵素材", book:"黄金", d:2, role:"sup", stat:"hp", na:420, sk:480, br:680, shred:0, buff:{dmg:35,atk:0,em:0}, cMod:[1,1.1,1.22,1.28,1.36,1.58] },
+  { e:"草", n:"綺良々", b:"常闇の輪", s:"天雲草の実", mob:"その他敵素材", book:"浮世", d:0, role:"sup", stat:"hp", na:420, sk:580, br:840, shred:0, buff:{dmg:12,atk:0,em:0}, cMod:[1,1.06,1.12,1.18,1.28,1.42] },
+  { e:"草", n:"エミリエ", b:"金色の旋律の断章", s:"湖光の鈴蘭", mob:"奇械のコア歯車", book:"秩序", d:2, role:"sub", stat:"atk", na:480, sk:2650, br:1150, shred:0, buff:{dmg:36,atk:0,em:0}, cMod:[1,1.2,1.32,1.4,1.5,1.82] },
+  { e:"草", n:"キィニチ", b:"祝福の縛印", s:"灼熱の火種", mob:"覇道の牙", book:"焚燼", d:1, role:"main", stat:"atk", na:520, sk:3250, br:1180, shred:0, buff:{dmg:30,atk:0,em:0}, cMod:[1,1.24,1.36,1.46,1.56,1.88] },
+  { e:"草", n:"ラウマ", b:"採光の鱗羽", s:"月落銀", mob:"霜刻の徽章", book:"月光", d:0, role:"sub", stat:"em", na:540, sk:2350, br:1450, shred:25, buff:{dmg:35,atk:0,em:180}, cMod:[1,1.2,1.35,1.45,1.56,1.86], lunar:true },
+  { e:"草", n:"ネフェル", b:"万照の輝角", s:"月落銀", mob:"霜刻の徽章", book:"楽園", d:1, role:"main", stat:"em", na:1650, sk:2750, br:1550, shred:20, buff:{dmg:40,atk:0,em:160}, cMod:[1,1.24,1.4,1.5,1.62,1.94], lunar:true }
 ];
 
-let customChars = JSON.parse(localStorage.getItem('gc_custom_chars')) || [];
-let allChars = [...BASE_CHARS, ...customChars];
-let feedbacks = JSON.parse(localStorage.getItem('gc_fb_v2')) || [];
+// ナドクライ＆スネージナヤ全武器確定DB
+const WEAPON_DB = [
+  // モンド（セシリアの苗床）
+  { n:"高塔の王シリーズ (月・木・日 / 霧切・終焉など)", d:0, tiers:["高塔の王の瓦","高塔の王の残壁","高塔の王の断片","高塔の王の砕けた夢"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"凛風奔狼シリーズ (火・金・日 / 末路・四風など)", d:1, tiers:["凛風奔狼の始まりの歯","凛風奔狼の砕けた歯","凛風奔狼の断牙","凛風奔狼の懐郷"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"獅子の闘士シリーズ (水・土・日 / 和璞鳶・アモスなど)", d:2, tiers:["獅子の闘士の枷","獅子の闘士の鎖","獅子の闘士の手錠","獅子の闘士の理想"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  // 璃月（震雷連山密宮）
+  { n:"孤雲寒林シリーズ (月・木・日 / 護摩・若水など)", d:0, tiers:["孤雲寒林の光砂","孤雲寒林の輝岩","孤雲寒林の聖骸","孤雲寒林の神体"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"霧海雲間シリーズ (火・金・日 / 盤岩結緑・息災など)", d:1, tiers:["霧海雲間の鉛丹","霧海雲間の水銀","霧海雲間の金丹","霧海雲間の転遷"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"漆黒の隕鉄シリーズ (水・土・日 / 破天・貫虹など)", d:2, tiers:["漆黒の隕鉄の一粒","漆黒の隕鉄の一片","漆黒の隕鉄の一角","漆黒の隕鉄の塊"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  // 稲妻（砂流ノ庭）
+  { n:"遠海夷地シリーズ (月・木・日 / 霧切の廻光・不滅など)", d:0, tiers:["遠海夷地の瑚枝","遠海夷地の玉枝","遠海夷地の瓊枝","遠海夷地の金枝"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"鳴神御霊シリーズ (火・金・日 / 飛雷・波乱・赤角など)", d:1, tiers:["鳴神御霊の明恵","鳴神御霊の歓喜","鳴神御霊の親愛","鳴神御霊の勇武"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"今昔劇画シリーズ (水・土・日 / 草薙・神楽・冬極など)", d:2, tiers:["今昔劇画の悪尉","今昔劇画の虎噛","今昔劇画の一角","今昔劇画の鬼人"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  // スメール（有頂の塔）
+  { n:"静謐な森のしずく (月・木・日 / 狩人・聖顕の鍵など)", d:0, tiers:["静謐な森のしずくの銅符","静謐な森のしずくの鉄符","静謐な森のしずくの銀符","静謐な森のしずくの金符"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"オアシスガーデン (火・金・日 / 千夜・トゥライトゥーラなど)", d:1, tiers:["オアシスガーデンの追憶","オアシスガーデンの恩恵","オアシスガーデンの哀思","オアシスガーデンの真理"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"烈日権威シリーズ (水・土・日 / 赤砂の杖・葦海など)", d:2, tiers:["烈日権威の残響","烈日権威の光輝","烈日権威の夢想","烈日権威の過去"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  // フォンテーヌ（深潮の余韻）
+  { n:"悠久の弦楽器 (月・木・日 / 始まりの大魔術・裁断など)", d:0, tiers:["悠久の弦楽器の残章","悠久の弦楽器の断章","悠久の弦楽器の楽章","悠久の弦楽器の反響"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"純聖なる雫 (火・金・日 / 静水流転・有楽・赦罪など)", d:1, tiers:["純聖なる雫の濾滓","純聖なる雫の昇華","純聖なる雫の甘露","純聖なる雫の精髄"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"無垢な海 (水・土・日 / 久遠流転・赤月のシルエットなど)", d:2, tiers:["無垢な海の苦杯","無垢な海の酒盃","無垢な海の銀盃","無垢な海の金盃"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  // ナタ（古の眺望台）
+  { n:"灼熱の心シリーズ (月・木・日 / サーフィン・星鷲など)", d:0, tiers:["灼熱の心の恐怖","灼熱の心の躊躇","灼熱の心の決断","灼熱の心の栄光"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"狂乱の聖主シリーズ (火・金・日 / 岩峰を巡る歌・千烈など)", d:1, tiers:["狂乱の聖主の腐敗","狂乱の聖主の哀愁","狂乱の聖主の容貌","狂乱の聖主の神面"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  { n:"神秘なる煙シリーズ (水・土・日 / 山の王・祭星者など)", d:2, tiers:["神秘なる煙の思考","神秘なる煙の予感","神秘なる煙の兆し","神秘なる煙の啓示"], elite:"精鋭敵素材", mob:"雑魚敵素材" },
+  // ナドクライ＆スネージナヤ（スクショ確定データ）
+  { n:"夜を紡ぐ天鏡 / 塵と光の七つの誓約 (月・木・日)", d:0, tiers:["奇妙な装置の欠片","奇妙な装置の複製","奇妙な装置の継承","奇妙な装置の宿願"], elite:"霜夜の栄華 / 優美なる焔剣の柄", mob:"精巧な駆動軸" },
+  { n:"静謐の笛 / 烏髄の孤灯 / 霜辰 (月・木・日)", d:0, tiers:["奇妙な装置の欠片","奇妙な装置の複製","奇妙な装置の継承","奇妙な装置の宿願"], elite:"霜夜の栄華", mob:"霜刻の徽章" },
+  { n:"血染めの荒れ地 / 霜契の金枝 (火・金・日)", d:1, tiers:["長夜の灯火の余燼","長夜の灯火の残照","長夜の灯火の紫炎","長夜の灯火の輝光"], elite:"暗き霧の兜 / 優美なる焔剣の柄", mob:"霜刻の徽章" },
+  { n:"金掘りのシャベル / 聖祭者の輝杖 / 羅網の針 (火・金・日)", d:1, tiers:["長夜の灯火の余燼","長夜の灯火の残照","長夜の灯火の紫炎","長夜の灯火の輝光"], elite:"暗き霧の兜", mob:"精巧な駆動軸 / 歴戦の矢先" },
+  { n:"帷の夜曲 / 天光のリュート / 万能の鍵 / 月紡ぎの曙光 (水・土・日)", d:2, tiers:["極北の末裔の零落","極北の末裔の妄執","極北の末裔の奉献","極北の末裔の煌光"], elite:"暗黒のくちばし / 輝光の外殻", mob:"精巧な駆動軸 / 霜刻の徽章" },
+  { n:"春の水 (ダニカ餅) / 導炎の源 / 救済の剣 / 霜雪の契 (月・木・日)", d:0, tiers:["蒼星軍勢の始動","蒼星軍勢の集結","蒼星軍勢の清響","蒼星軍勢の征服"], elite:"沈積増生物 / 生命の絡み合う枝", mob:"合成獣の原生結合コア / 幻光の晶鱗石" },
+  { n:"蔵に眠る霊薬シリーズ (火・金・日)", d:1, tiers:["蔵に眠る霊薬の酌量","蔵に眠る霊薬の高揚","蔵に眠る霊薬の酩酊","蔵に眠る霊薬の狂宴"], elite:"沈積増生物", mob:"幻光の晶鱗石 / 合成獣の原生結合コア" },
+  { n:"白銀の夜明け (アナスターシャ餅) / 風に遊ぶ弦 (水・土・日)", d:2, tiers:["氷の皇帝の復活","氷の皇帝の祝儀","氷の皇帝の憐憫","氷の皇帝の訣別"], elite:"氷雪の無明心 / 沈積増生物", mob:"幻光の晶鱗石 / 合成獣の原生結合コア" }
+];
+let customChars = JSON.parse(localStorage.getItem('gc_custom_v4')) || [];
+let allChars = [...CHAR_DB, ...customChars];
+let feedbacks = JSON.parse(localStorage.getItem('gc_fb_v4')) || [];
+let buildSlots = [{
+  id: 1, type: 'char', elem: '風', name: '旅人 (風)', rarity: 5, dom: 40, boss: 16,
+  bHave:[0,0,0], mHave:[0,0,0], gHave:[0,0,0,0]
+}];
 let convStat = { name: "⚔️ 攻撃力%", mult: 1 };
 let gachaMode = "char";
 let adminLogged = false;
 
-// --- タブ切替 ---
 function openTab(id, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -511,15 +491,7 @@ function openTab(id, btn) {
 // --- ① 聖遺物スコア ---
 const PARTS = ["🌸 花", "🪶 羽", "⏳ 砂", "🏆 杯", "👑 冠"];
 function initArt() {
-  document.getElementById('art-body').innerHTML = PARTS.map((p, i) => `
-    <tr>
-      <td>${p}</td>
-      <td><input type="number" step="0.1" min="0" placeholder="0" id="cr${i}" oninput="calcArt()"></td>
-      <td><input type="number" step="0.1" min="0" placeholder="0" id="cd${i}" oninput="calcArt()"></td>
-      <td><input type="number" step="0.1" min="0" placeholder="0" id="cv${i}" oninput="calcArt()"></td>
-      <td class="sc-cell" id="sc${i}">0.0</td>
-    </tr>
-  `).join('');
+  document.getElementById('art-body').innerHTML = PARTS.map((p, i) => `<tr><td>${p}</td><td><input type="number" step="0.1" min="0" placeholder="0" id="cr${i}" oninput="calcArt()"></td><td><input type="number" step="0.1" min="0" placeholder="0" id="cd${i}" oninput="calcArt()"></td><td><input type="number" step="0.1" min="0" placeholder="0" id="cv${i}" oninput="calcArt()"></td><td class="sc-cell" id="sc${i}">0.0</td></tr>`).join('');
 }
 function setConv(btn) {
   document.querySelectorAll('#conv-pills .pill').forEach(b => b.classList.remove('active'));
@@ -531,263 +503,475 @@ function setConv(btn) {
 function calcArt() {
   let tot = 0;
   for (let i = 0; i < 5; i++) {
-    const cr = parseFloat(document.getElementById('cr'+i).value) || 0;
-    const cd = parseFloat(document.getElementById('cd'+i).value) || 0;
-    const cv = parseFloat(document.getElementById('cv'+i).value) || 0;
-    const sc = (cr * 2) + cd + (cv * convStat.mult);
+    const sc = ((parseFloat(document.getElementById('cr'+i).value)||0)*2) + (parseFloat(document.getElementById('cd'+i).value)||0) + ((parseFloat(document.getElementById('cv'+i).value)||0)*convStat.mult);
     document.getElementById('sc'+i).textContent = sc.toFixed(1);
     tot += sc;
   }
   document.getElementById('art-total').textContent = tot.toFixed(1);
-  const r = document.getElementById('art-rank');
-  r.textContent = tot === 0 ? "未入力" : tot >= 220 ? "SS (上位1%級)" : tot >= 195 ? "S (ガチ厳選)" : tot >= 165 ? "A (螺旋実用)" : "B (育成途中)";
+  document.getElementById('art-rank').textContent = tot === 0 ? "未入力" : tot >= 220 ? "SS (上位1%級)" : tot >= 195 ? "S (ガチ厳選)" : tot >= 165 ? "A (螺旋実用)" : "B (育成途中)";
 }
-function resetArt() {
-  for (let i = 0; i < 5; i++) { document.getElementById('cr'+i).value = ""; document.getElementById('cd'+i).value = ""; document.getElementById('cv'+i).value = ""; }
-  calcArt();
-}
-function goAkasha(inputId) {
-  const uid = document.getElementById(inputId).value.trim();
-  window.open(uid ? `https://akasha.cv{uid}` : `https://akasha.cv`, '_blank');
+function resetArt() { for(let i=0;i<5;i++){document.getElementById('cr'+i).value="";document.getElementById('cd'+i).value="";document.getElementById('cv'+i).value="";} calcArt(); }
+function goAkasha(id) { const u = document.getElementById(id).value.trim(); window.open(u ? `https://akasha.cv{u}` : `https://akasha.cv`, '_blank'); }
+
+// --- ② 同時育成＆3個合成計算＆1ヶ月カレンダー ---
+function calc3to1(needs, haves) {
+  let rem = [...haves];
+  let deficits = new Array(needs.length).fill(0);
+  for (let i = 0; i < needs.length; i++) {
+    if (rem[i] >= needs[i]) {
+      rem[i] -= needs[i];
+      if (i + 1 < needs.length) {
+        rem[i + 1] += Math.floor(rem[i] / 3);
+      }
+    } else {
+      deficits[i] = needs[i] - rem[i];
+      rem[i] = 0;
+    }
+  }
+  return deficits;
 }
 
-// --- ② 元素・キャラ選択＆育成素材 ---
-function initElemSelects() {
-  const elemIds = ['mat-elem', 'dps-e1', 'dps-e2', 'dps-e3', 'dps-e4'];
-  const opts = Object.keys(ELEM_ICONS).map(k => `<option value="${k}">${ELEM_ICONS[k]}</option>`).join('');
-  elemIds.forEach(id => { document.getElementById(id).innerHTML = opts; });
-  
-  // 初期設定：風元素旅人
-  document.getElementById('mat-elem').value = "風";
-  filterChars('mat-elem', 'mat-char');
-  onSelectMatChar();
-
-  // DPS初期パーティ例（風旅人・行秋・香菱・ベネット）
-  document.getElementById('dps-e1').value = "風"; filterChars('dps-e1', 'dps-c1');
-  document.getElementById('dps-e2').value = "水"; filterChars('dps-e2', 'dps-c2'); document.getElementById('dps-c2').value = "行秋";
-  document.getElementById('dps-e3').value = "炎"; filterChars('dps-e3', 'dps-c3'); document.getElementById('dps-c3').value = "香菱";
-  document.getElementById('dps-e4').value = "炎"; filterChars('dps-e4', 'dps-c4'); document.getElementById('dps-c4').value = "ベネット";
-  predictReaction();
+function initCalDates() {
+  document.getElementById('cal-start-date').value = new Date().toISOString().split('T')[0];
+  renderBuildSlots();
+}
+function addBuildSlot() {
+  buildSlots.push({ id: Date.now(), type: 'char', elem: '風', name: '旅人 (風)', rarity: 5, dom: 30, boss: 16, bHave:[0,0,0], mHave:[0,0,0], gHave:[0,0,0,0] });
+  renderBuildSlots();
+}
+function removeBuildSlot(id) {
+  if (buildSlots.length <= 1) return;
+  buildSlots = buildSlots.filter(s => s.id !== id);
+  renderBuildSlots();
+}
+function updateSlot(id, key, val) {
+  const s = buildSlots.find(x => x.id === id);
+  if (!s) return;
+  if (key === 'dom' || key === 'boss' || key === 'rarity') s[key] = parseInt(val) || 0;
+  else s[key] = val;
+  if (key === 'type') {
+    if (val === 'char') { s.elem = '風'; s.name = '旅人 (風)'; s.boss = 16; }
+    else { s.name = WEAPON_DB[0].n; s.boss = 0; s.rarity = 5; }
+  }
+  if (key === 'elem') {
+    const first = allChars.find(c => c.e === val);
+    s.name = first ? first.n : "";
+  }
+  renderBuildSlots();
+}
+function updateHave(id, arrKey, idx, val) {
+  const s = buildSlots.find(x => x.id === id);
+  if (!s) return;
+  s[arrKey][idx] = parseInt(val) || 0;
+  renderBuildSlots();
 }
 
-function filterChars(elemId, charId) {
-  const el = document.getElementById(elemId).value;
-  const list = allChars.filter(c => c.e === el);
-  document.getElementById(charId).innerHTML = list.map(c => `<option value="${c.n}">${c.n}</option>`).join('');
-  if (charId === 'mat-char') onSelectMatChar();
+function renderBuildSlots() {
+  const wrap = document.getElementById('build-slots-wrap');
+  wrap.innerHTML = buildSlots.map((s, idx) => {
+    const isChar = s.type === 'char';
+    const elemOpts = Object.keys(ELEMS).map(k => `<option value="${k}" ${s.elem===k?'selected':''}>${ELEMS[k]}</option>`).join('');
+    const targetOpts = isChar
+      ? allChars.filter(c => c.e === s.elem).map(c => `<option value="${c.n}" ${s.name===c.n?'selected':''}>${c.n}</option>`).join('')
+      : WEAPON_DB.map(w => `<option value="${w.n}" ${s.name===w.n?'selected':''}>${w.n}</option>`).join('');
+    const infoObj = isChar ? allChars.find(c => c.n === s.name) : WEAPON_DB.find(w => w.n === s.name);
+    const dayStr = ["月・木・日", "火・金・日", "水・土・日"][infoObj ? infoObj.d : 0];
+
+    let synthHtml = "";
+    if (isChar && infoObj) {
+      const bNeeds =;
+      const bNames = [`「${infoObj.book}」の教え`, `「${infoObj.book}」の導き`, `「${infoObj.book}」の哲学`];
+      const bDef = calc3to1(bNeeds, s.bHave);
+
+      const mTiers = MOB_TIERS[infoObj.mob] || MOB_TIERS["その他敵素材"];
+      const mNeeds =;
+      const mDef = calc3to1(mNeeds, s.mHave);
+
+      const gBase = GEM_NAMES[infoObj.e] || "元素宝石";
+      const gNames = [`${gBase}・砕屑`, `${gBase}・欠片`, `${gBase}・塊`, `${gBase}`];
+      const gNeeds =;
+      const gDef = calc3to1(gNeeds, s.gHave);
+
+      synthHtml = `
+        <div class="synth-box">
+          <div class="synth-title">🔄 3個合成自動換算（Lv.90＆天賦9×3基準）</div>
+          <div style="font-size:11px;font-weight:700;margin-bottom:4px;">📖 天賦本 (${dayStr}) — 手持ち入力:</div>
+          <div class="g3" style="margin-bottom:4px;">
+            ${[0,1,2].map(i=>`<div><label>${bNames[i]} (必要${bNeeds[i]})</label><input type="number" min="0" value="${s.bHave[i]}" oninput="updateHave(${s.id},'bHave',${i},this.value)"></div>`).join('')}
+          </div>
+          <div style="font-size:11px;color:var(--primary-dark);font-weight:700;margin-bottom:8px;">👉 合成後不足: 教え ${bDef[0]} ／ 導き ${bDef[1]} ／ 哲学 ${bDef[2]}</div>
+
+          <div style="font-size:11px;font-weight:700;margin-bottom:4px;">👾 雑魚敵素材 — 手持ち入力:</div>
+          <div class="g3" style="margin-bottom:4px;">
+            ${[0,1,2].map(i=>`<div><label>${mTiers[i]} (必要${mNeeds[i]})</label><input type="number" min="0" value="${s.mHave[i]}" oninput="updateHave(${s.id},'mHave',${i},this.value)"></div>`).join('')}
+          </div>
+          <div style="font-size:11px;color:var(--primary-dark);font-weight:700;margin-bottom:8px;">👉 合成後不足: ★1 ${mDef[0]} ／ ★2 ${mDef[1]} ／ ★3 ${mDef[2]}</div>
+
+          <div style="font-size:11px;font-weight:700;margin-bottom:4px;">💎 突破宝石 — 手持ち入力:</div>
+          <div class="g4" style="margin-bottom:4px;">
+            ${[0,1,2,3].map(i=>`<div><label>${gNames[i].split('・')[1]||'宝石'} (必要${gNeeds[i]})</label><input type="number" min="0" value="${s.gHave[i]}" oninput="updateHave(${s.id},'gHave',${i},this.value)"></div>`).join('')}
+          </div>
+          <div style="font-size:11px;color:var(--primary-dark);font-weight:700;">👉 合成後不足: 砕屑 ${gDef[0]} ／ 欠片 ${gDef[1]} ／ 塊 ${gDef[2]} ／ 宝石 ${gDef[3]}</div>
+        </div>`;
+    } else if (!isChar && infoObj) {
+      const wNeeds = s.rarity === 5 ? [5, 14, 14, 6] :;
+      const wDef = calc3to1(wNeeds, s.gHave);
+      synthHtml = `
+        <div class="synth-box">
+          <div class="synth-title">🔄 武器突破素材 3個合成換算 (★${s.rarity} Lv.90基準 / ${dayStr})</div>
+          <div class="g4" style="margin-bottom:4px;">
+            ${[0,1,2,3].map(i=>`<div><label>${infoObj.tiers[i]} (必要${wNeeds[i]})</label><input type="number" min="0" value="${s.gHave[i]}" oninput="updateHave(${s.id},'gHave',${i},this.value)"></div>`).join('')}
+          </div>
+          <div style="font-size:11px;color:var(--primary-dark);font-weight:700;">👉 合成後不足: 緑 ${wDef[0]} ／ 青 ${wDef[1]} ／ 紫 ${wDef[2]} ／ 金 ${wDef[3]}</div>
+        </div>`;
+    }
+
+    const detailHtml = isChar && infoObj
+      ? `👹 ボス: <strong>${infoObj.b}</strong> ／ 🌿 特産品: <strong>${infoObj.s}</strong>`
+      : `⚔️ 精鋭素材: <strong>${infoObj?infoObj.elite:""}</strong> ／ 雑魚素材: <strong>${infoObj?infoObj.mob:""}</strong>`;
+
+    return `
+      <div class="build-slot">
+        <div class="slot-head">
+          <strong style="font-size:13px;">育成枠 #${idx+1}</strong>
+          ${buildSlots.length > 1 ? `<button class="btn danger sm" onclick="removeBuildSlot(${s.id})">削除</button>` : ""}
+        </div>
+        <div class="g3" style="margin-bottom:6px;">
+          <div><label>対象</label><select onchange="updateSlot(${s.id},'type',this.value)"><option value="char" ${isChar?'selected':''}>👤 キャラ</option><option value="weapon" ${!isChar?'selected':''}>⚔️ 武器</option></select></div>
+          ${isChar ? `<div><label>元素</label><select onchange="updateSlot(${s.id},'elem',this.value)">${elemOpts}</select></div>` : `<div><label>レア度</label><select onchange="updateSlot(${s.id},'rarity',this.value)"><option value="5" ${s.rarity===5?'selected':''}>★5 武器</option><option value="4" ${s.rarity===4?'selected':''}>★4 武器</option></select></div>`}
+          <div><label>${isChar?'キャラ名':'武器シリーズ'}</label><select onchange="updateSlot(${s.id},'name',this.value)">${targetOpts}</select></div>
+        </div>
+        <div style="font-size:12px;background:#fff;padding:6px 8px;border-radius:6px;border:1px solid #e2e8f0;margin-bottom:6px;">${detailHtml}</div>
+        <div class="g2">
+          <div><label>${isChar?'📖 天賦秘境 (予定周回数)':'⚔️ 武器秘境 (予定周回数)'}</label><input type="number" value="${s.dom}" min="0" oninput="updateSlot(${s.id},'dom',this.value)"></div>
+          ${isChar ? `<div><label>👹 ボス討伐回数</label><input type="number" value="${s.boss}" min="0" oninput="updateSlot(${s.id},'boss',this.value)"></div>` : `<div><label>🔨 仕上げ用魔鉱目安</label><input type="text" value="${s.rarity===5?'907個':'605個'}" disabled></div>`}
+        </div>
+        ${synthHtml}
+      </div>`;
+  }).join('');
+  calcAllMat();
 }
 
-function onSelectMatChar() {
-  const name = document.getElementById('mat-char').value;
-  const c = allChars.find(x => x.n === name);
-  if (!c) return;
-  document.getElementById('char-mat-info').innerHTML = `
-    <div class="row-item"><span>選択中キャラ</span><strong>${ELEM_ICONS[c.e]} / ${c.n}</strong></div>
-    <div class="row-item"><span>👹 ボス素材 (Lv.90まで46個目安)</span><strong>${c.b}</strong></div>
-    <div class="row-item"><span>📖 天賦・週ボス素材</span><strong>${c.t}</strong></div>
+function calcAllMat() {
+  const dropAvg = parseFloat(document.getElementById('boss-drop-rate').value) || 3.0;
+  let totDom = 0, totBoss = 0, specList = [], domDays = new Set();
+  buildSlots.forEach(s => {
+    totDom += s.dom;
+    if (s.type === 'char') {
+      totBoss += s.boss;
+      const c = allChars.find(x => x.n === s.name);
+      if (c) { if (c.s !== "不要") specList.push(c.s); domDays.add(c.d); }
+    } else {
+      const w = WEAPON_DB.find(x => x.n === s.name);
+      if (w) domDays.add(w.d);
+    }
+  });
+  const totResin = totDom * 20 + totBoss * 40;
+  const estDrop = Math.round(totBoss * dropAvg);
+  document.getElementById('mat-total-res').innerHTML = `
+    <div class="row-item"><span>💎 選択枠すべての合計必要樹脂</span><strong>${totResin.toLocaleString()} 樹脂 (約 ${(totResin/180).toFixed(1)} 日分)</strong></div>
+    <div class="row-item"><span>👹 ボス素材 獲得見込み (${totBoss}回 × 平均${dropAvg}個)</span><strong>約 ${estDrop} 個 (Lv.90目安: 46個/1体)</strong></div>
+    <div class="row-item"><span>🌿 隔日(48h)採取する特産品</span><strong>${specList.length ? [...new Set(specList)].join(' / ') : 'なし'}</strong></div>
   `;
-  calcMat();
+  renderCalendar(domDays, specList, totBoss > 0);
 }
 
-function calcMat() {
-  const name = document.getElementById('mat-char').value;
-  const c = allChars.find(x => x.n === name) || { b: "ボス素材", t: "天賦本" };
-  const dom = parseInt(document.getElementById('m-dom').value) || 0;
-  const boss = parseInt(document.getElementById('m-boss').value) || 0;
-  const wk = parseInt(document.getElementById('m-wk').value) || 0;
-  const ley = document.getElementById('m-ley').value;
+function renderCalendar(domDays, specList, hasBoss) {
+  const startStr = document.getElementById('cal-start-date').value;
+  if (!startStr) return;
+  const start = new Date(startStr + "T00:00:00");
+  const ovfType = document.getElementById('ovf-type').value;
+  const ovfStr = document.getElementById('ovf-start').value;
+  const styStr = document.getElementById('stygian-start').value;
+  const ovfStart = ovfStr ? new Date(ovfStr + "T00:00:00") : null;
+  const styStart = styStr ? new Date(styStr + "T00:00:00") : null;
 
-  const resin = (dom * 20) + (boss * 40) + (wk <= 3 ? wk * 30 : 90 + (wk - 3) * 60);
-  const estBossDrop = Math.round(boss * 2.55);
-  document.getElementById('mat-res').innerHTML = `
-    <div class="row-item"><span>👹 「${c.b}」獲得見込み (${boss}回)</span><strong>約 ${estBossDrop} 個 (消費: ${boss*40}樹脂)</strong></div>
-    <div class="row-item"><span>📖 「${c.t.split('/')[0].trim()}」秘境 (${dom}周)</span><strong>消費: ${dom*20} 樹脂</strong></div>
-    <div class="row-item"><span>💎 合計必要樹脂 / 必要日数</span><strong>${resin.toLocaleString()} 樹脂 (約 ${(resin/180).toFixed(1)} 日)</strong></div>
-    <div class="row-item"><span>🌿 地脈の奔流</span><span>${ley ? ley + " から7日間 (1日3回2倍)" : "未設定"}</span></div>
-  `;
+  let html = "";
+  for (let empty = 0; empty < start.getDay(); empty++) html += `<div></div>`;
+  for (let i = 0; i < 30; i++) {
+    const cur = new Date(start); cur.setDate(start.getDate() + i);
+    const dow = cur.getDay();
+    let tags = [];
+    if (specList.length && i % 2 === 0) tags.push(`<span class="tag tag-spec">🌿 特産品採取</span>`);
+    let isDomDay = dow === 0 || (dow === 1 || dow === 4) && domDays.has(0) || (dow === 2 || dow === 5) && domDays.has(1) || (dow === 3 || dow === 6) && domDays.has(2);
+    if (isDomDay && domDays.size > 0) tags.push(`<span class="tag tag-dom">📖⚔️ 秘境周回</span>`);
+    else if (hasBoss) tags.push(`<span class="tag tag-boss">👹 ボス討伐</span>`);
+
+    if (ovfType !== 'none' && ovfStart) {
+      const diff = Math.floor((cur - ovfStart) / 86400000);
+      if (diff >= 0 && diff < 7) {
+        const lbl = { ley:"地脈2倍", talent:"熟知2倍", weapon:"武器2倍", artifact:"聖遺物2倍" }[ovfType];
+        tags.push(`<span class="tag tag-ovf">✨ ${lbl}</span>`);
+      }
+    }
+    if (styStart) {
+      const sdiff = Math.floor((cur - styStart) / 86400000);
+      if (sdiff >= 0 && sdiff < 10) tags.push(`<span class="tag tag-sty">🔥 地脈活性</span>`);
+    }
+    html += `<div class="cal-cell"><div class="cal-date">${cur.getMonth()+1}/${cur.getDate()}</div>${tags.join('')}</div>`;
+  }
+  document.getElementById('cal-body').innerHTML = html;
 }
 
-// --- ③ 原石＆祈願シミュレーター ---
+// --- ③ 原石＆祈願 ---
 function calcPrimo() {
-  const ids = ['p-daily','p-ev-main','p-ev-sub1','p-ev-sub2','p-map','p-fest','p-archon','p-pass','p-abyss','p-theater','p-stygian'];
-  const sum = ids.reduce((acc, id) => acc + (parseInt(document.getElementById(id).value) || 0), 0);
-  const pulls = Math.floor(sum / 160);
-  document.getElementById('primo-summary').innerHTML = `
-    <div class="row-item"><span>選択条件での獲得合計（原石換算）</span><strong style="font-size:16px; color:var(--primary-dark);">${sum.toLocaleString()} 原石 (約 ${pulls} 連分)</strong></div>
-  `;
+  let sum = 2520 + 2260 + 900;
+  if (document.getElementById('chk-map').checked) sum += 1800;
+  if (document.getElementById('chk-archon').checked) sum += 780;
+  sum += parseInt(document.getElementById('p-fest').value) || 0;
+  sum += parseInt(document.getElementById('p-pass').value) || 0;
+  sum += parseInt(document.getElementById('p-abyss').value) || 0;
+  sum += parseInt(document.getElementById('p-theater').value) || 0;
+  sum += parseInt(document.getElementById('p-stygian').value) || 0;
+  document.getElementById('primo-summary').innerHTML = `<div class="row-item"><span>選択条件での総獲得見込み</span><strong style="font-size:17px;color:var(--primary-dark);">${sum.toLocaleString()} 原石 (約 ${Math.floor(sum/160)} 連分)</strong></div>`;
   return sum;
 }
-document.querySelectorAll('#sec-gacha input, #sec-gacha select').forEach(el => {
-  if (el.id.startsWith('p-')) el.addEventListener('change', calcPrimo);
-  if (el.id.startsWith('p-')) el.addEventListener('input', calcPrimo);
-});
-
 function applyPrimoToGacha() {
   const add = calcPrimo();
-  const cur = parseInt(document.getElementById('g-gems').value) || 0;
-  document.getElementById('g-gems').value = cur + add;
+  document.getElementById('g-gems').value = (parseInt(document.getElementById('g-gems').value)||0) + add;
   calcTotalPulls();
-  alert(`${add.toLocaleString()} 原石を下の祈願計算に加算しました！`);
+  alert(`${add.toLocaleString()} 原石を祈願計算に加算しました！`);
 }
-
 function setGachaMode(btn) {
   document.querySelectorAll('#gacha-type-pills .pill').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   gachaMode = btn.dataset.mode;
-  const badge = document.getElementById('gacha-rule-badge');
-  const wStreak = document.getElementById('wrap-streak');
-  const wFate = document.getElementById('wrap-fate-pt');
-
-  if (gachaMode === 'char') {
-    badge.innerHTML = "<strong>キャラ祈願:</strong> 天井90連（74連目から確率UP）。すり抜け後次回確定。3回連続すり抜け時は「掴みし明光」により確定。";
-    wStreak.style.display = "block"; wFate.style.display = "none";
-  } else if (gachaMode === 'weapon') {
-    badge.innerHTML = "<strong>武器祈願:</strong> 天井80連（63連目から確率UP）。軌定の命定値1で次回指定武器確定。連続すり抜け時は掴みし明光も適用。";
-    wStreak.style.display = "block"; wFate.style.display = "block";
-  } else {
-    badge.innerHTML = "<strong>集録祈願:</strong> 天井90連（74連目から確率UP）。すり抜け後次回確定（掴みし明光なし）。";
-    wStreak.style.display = "none"; wFate.style.display = "none";
-  }
+  const b = document.getElementById('gacha-rule-badge'), ws = document.getElementById('wrap-streak'), wf = document.getElementById('wrap-fate-pt');
+  if (gachaMode === 'char') { b.innerHTML = "<strong>キャラ祈願:</strong> 天井90連(74連〜確率UP)。3回連続すり抜け時は「掴みし明光」により確定。"; ws.style.display="block"; wf.style.display="none"; }
+  else if (gachaMode === 'weapon') { b.innerHTML = "<strong>武器祈願:</strong> 天井80連(63連〜確率UP)。軌定(命定値1)で次回指定武器確定＋連続すり抜け時明光適用。"; ws.style.display="block"; wf.style.display="block"; }
+  else { b.innerHTML = "<strong>集録祈願:</strong> 天井90連(74連〜確率UP)。すり抜け後次回確定（掴みし明光なし）。"; ws.style.display="none"; wf.style.display="none"; }
 }
-
 function calcTotalPulls() {
-  const g = parseInt(document.getElementById('g-gems').value) || 0;
-  const f = parseInt(document.getElementById('g-fates').value) || 0;
-  const tot = Math.floor(g / 160) + f;
-  document.getElementById('g-total-pulls').textContent = tot;
-  return tot;
+  const t = Math.floor((parseInt(document.getElementById('g-gems').value)||0)/160) + (parseInt(document.getElementById('g-fates').value)||0);
+  document.getElementById('g-total-pulls').textContent = t; return t;
 }
-
 function simulateGacha() {
-  const pulls = calcTotalPulls();
-  const startPity = parseInt(document.getElementById('g-pity').value) || 0;
-  const target = parseInt(document.getElementById('g-target').value) || 1;
-  const startGuar = document.getElementById('g-guar').checked;
-  const startStreak = parseInt(document.getElementById('g-streak').value) || 0;
-  const startFate = parseInt(document.getElementById('g-fate-pt').value) || 0;
+  const pulls = calcTotalPulls(), sp = parseInt(document.getElementById('g-pity').value)||0, tgt = parseInt(document.getElementById('g-target').value)||1, sg = document.getElementById('g-guar').checked, ss = parseInt(document.getElementById('g-streak').value)||0, sf = parseInt(document.getElementById('g-fate-pt').value)||0;
   if (pulls <= 0) return alert("所持原石または紡がれた運命を入力してください");
-
-  const TRIALS = 10000;
-  let clearCount = 0;
-  const maxPity = gachaMode === 'weapon' ? 80 : 90;
-  const softPity = gachaMode === 'weapon' ? 63 : 74;
-  const baseRate = gachaMode === 'weapon' ? 0.007 : 0.006;
-  const stepRate = gachaMode === 'weapon' ? 0.07 : 0.06;
-
-  for (let t = 0; t < TRIALS; t++) {
-    let pity = startPity, guar = startGuar, streak = startStreak, fatePt = startFate, got = 0;
+  let ok = 0; const mp = gachaMode==='weapon'?80:90, soft = gachaMode==='weapon'?63:74, br = gachaMode==='weapon'?0.007:0.006, step = gachaMode==='weapon'?0.07:0.06;
+  for (let t = 0; t < 10000; t++) {
+    let p = sp, g = sg, st = ss, fp = sf, got = 0;
     for (let i = 0; i < pulls; i++) {
-      pity++;
-      let rate = pity >= maxPity ? 1.0 : (pity >= softPity ? baseRate + (pity - softPity + 1) * stepRate : baseRate);
-      if (Math.random() < rate) {
-        pity = 0;
+      p++; let r = p >= mp ? 1 : p >= soft ? br + (p - soft + 1) * step : br;
+      if (Math.random() < r) {
+        p = 0;
         if (gachaMode === 'weapon') {
-          if (fatePt >= 1) { got++; fatePt = 0; guar = false; streak = 0; }
-          else {
-            let isPU = guar ? true : (Math.random() < 0.75);
-            if (isPU) { guar = false; if (Math.random() < 0.5) { got++; fatePt = 0; streak = 0; } else { fatePt = 1; streak++; } }
-            else { guar = true; fatePt = 1; streak++; }
-          }
+          if (fp >= 1) { got++; fp = 0; g = false; st = 0; }
+          else if (g || Math.random() < 0.75) { g = false; if (Math.random() < 0.5) { got++; fp = 0; st = 0; } else { fp = 1; st++; } }
+          else { g = true; fp = 1; st++; }
         } else {
-          if (guar) { got++; guar = false; }
+          if (g) { got++; g = false; }
           else {
-            let winProb = (gachaMode === 'char' && streak >= 3) ? 1.0 : (gachaMode === 'char' && streak === 2) ? 0.75 : 0.5;
-            if (Math.random() < winProb) { got++; streak = 0; } else { guar = true; streak++; }
+            let wp = (gachaMode==='char' && st>=3) ? 1 : (gachaMode==='char' && st===2) ? 0.75 : 0.5;
+            if (Math.random() < wp) { got++; st = 0; } else { g = true; st++; }
           }
         }
-        if (got >= target) break;
+        if (got >= tgt) break;
       }
     }
-    if (got >= target) clearCount++;
+    if (got >= tgt) ok++;
   }
-  const pct = ((clearCount / TRIALS) * 100).toFixed(1);
-  const out = document.getElementById('gacha-out');
-  out.style.display = "block";
-  out.innerHTML = `<div style="font-size:15px;margin-bottom:6px;">目標達成確率: <strong style="font-size:22px;color:var(--primary-dark);">${pct}%</strong></div><div class="row-item"><span>試行回数</span><span>${pulls} 連（現在天井: ${startPity}）</span></div><div class="row-item"><span>目標枚数</span><span>${target} 枚</span></div>`;
+  const out = document.getElementById('gacha-out'); out.style.display = "block";
+  out.innerHTML = `<div style="font-size:15px;margin-bottom:4px;">目標達成確率: <strong style="font-size:22px;color:var(--primary-dark);">${(ok/100).toFixed(1)}%</strong></div><div class="row-item"><span>総試行回数</span><span>${pulls} 連（現在天井: ${sp}）</span></div>`;
+}
+// --- ④ パーティ4人・天賦Lv・凸数・全14反応DPS ---
+function initPartyUI() {
+  const defaults = [
+    { e:"雷", n:"クロリンデ", c:0, lv:10, st:2200, em:120, cr:75, cd:185 },
+    { e:"水", n:"コロンビーナ", c:0, lv:10, st:36000, em:240, cr:70, cd:160 },
+    { e:"雷", n:"フィッシュル", c:6, lv:10, st:2000, em:150, cr:70, cd:150 },
+    { e:"風", n:"楓原万葉", c:0, lv:9, st:1500, em:950, cr:40, cd:90 }
+  ];
+  const elemOpts = Object.keys(ELEMS).map(k => `<option value="${k}">${ELEMS[k]}</option>`).join('');
+  document.getElementById('party-slots-grid').innerHTML = defaults.map((d, idx) => `
+    <div class="party-slot">
+      <div style="font-size:12px;font-weight:800;color:var(--primary-dark);margin-bottom:6px;">${idx===0?'👑 1枠目 (メイン)':'🤝 '+(idx+1)+'枠目 (サブ/サポ)'}</div>
+      <div class="g2" style="margin-bottom:6px;">
+        <select id="pe${idx}" onchange="onPartyElem(${idx})">${elemOpts}</select>
+        <select id="pn${idx}" onchange="predictAllReactions()"></select>
+      </div>
+      <div class="g2" style="margin-bottom:6px;">
+        <div><label>凸数</label><select id="pc${idx}"><option value="0">無凸 (C0)</option><option value="1">1凸 (C1)</option><option value="2">2凸 (C2)</option><option value="3">3凸 (C3)</option><option value="4">4凸 (C4)</option><option value="5">5凸 (C5)</option><option value="6">完凸 (C6)</option></select></div>
+        <div><label>主力天賦Lv</label><select id="plv${idx}">${[1,6,8,9,10].map(l=>`<option value="${l}" ${l===d.lv?'selected':''}>Lv.${l}</option>`).join('')}</select></div>
+      </div>
+      <div class="g2">
+        <div><label>参照ステ(攻/HP/防)</label><input type="number" id="pst${idx}" value="${d.st}"></div>
+        <div><label>元素熟知</label><input type="number" id="pem${idx}" value="${d.em}"></div>
+        <div><label>会心率(%)</label><input type="number" id="pcr${idx}" value="${d.cr}"></div>
+        <div><label>会心ダメ(%)</label><input type="number" id="pcd${idx}" value="${d.cd}"></div>
+      </div>
+    </div>
+  `).join('');
+  defaults.forEach((d, idx) => {
+    document.getElementById('pe'+idx).value = d.e;
+    onPartyElem(idx, d.n);
+    document.getElementById('pc'+idx).value = d.c;
+  });
+  predictAllReactions();
 }
 
-function predictReaction() {
-  const els = ['dps-e1','dps-e2','dps-e3','dps-e4'].map(id => document.getElementById(id).value);
-  const has = (e) => els.includes(e);
-  let reacName = "単元素・物理/元素ダメ主体", mult = 1.15, hits = 0;
-  if (has("炎") && has("水")) { reacName = "蒸発反応 (炎×水)"; mult = 1.48; hits = 8; }
-  else if (has("炎") && has("氷")) { reacName = "溶解反応 (炎×氷)"; mult = 1.50; hits = 6; }
-  else if (has("草") && has("雷") && has("水")) { reacName = "超開花・激化ハイブリッド"; mult = 1.44; hits = 12; }
-  else if (has("草") && has("雷")) { reacName = "原激化・超激化反応"; mult = 1.38; hits = 14; }
-  else if (has("草") && has("水")) { reacName = "開花・豊穣開花反応"; mult = 1.35; hits = 10; }
-  else if (has("水") && has("氷")) { reacName = "凍結反応 (氷共鳴)"; mult = 1.28; hits = 0; }
-  else if (has("雷") && has("炎")) { reacName = "過負荷反応"; mult = 1.32; hits = 8; }
-  else if (has("風")) { reacName = "拡散反応 (翠緑デバフ)"; mult = 1.26; hits = 10; }
-  document.getElementById('auto-reaction-box').innerHTML = `✨ 自動予測された主軸反応: <span style="color:var(--primary-dark);">${reacName}</span>（想定反応回数: 約${hits}回）`;
-  return { reacName, mult, hits };
+function onPartyElem(idx, presetName) {
+  const el = document.getElementById('pe'+idx).value;
+  const list = allChars.filter(c => c.e === el);
+  document.getElementById('pn'+idx).innerHTML = list.map(c => `<option value="${c.n}">${c.n}</option>`).join('');
+  if (presetName && list.some(c => c.n === presetName)) document.getElementById('pn'+idx).value = presetName;
+  predictAllReactions();
+}
+
+function predictAllReactions() {
+  const members = [0,1,2,3].map(i => allChars.find(c => c.n === document.getElementById('pn'+i).value)).filter(Boolean);
+  const els = members.map(m => m.e);
+  const has = e => els.includes(e);
+  const hasLunar = members.some(m => m.lunar);
+  let reactions = [];
+
+  if (has("雷") && has("水")) reactions.push(hasLunar ? "⚡💧 月感電反応 (会心発生・高頻度雷水連撃)" : "⚡💧 感電反応");
+  if (has("草") && has("水") && has("雷")) reactions.push(hasLunar ? "🌿💧⚡ 月開花＋超開花反応" : "🌿💧⚡ 超開花＋激化ハイブリッド");
+  else if (has("草") && has("水") && has("炎")) reactions.push("🌿💧🔥 烈開花＋燃焼反応");
+  else if (has("草") && has("水")) reactions.push(hasLunar ? "🌿💧 月開花反応 (ルナ開花会心)" : "🌿💧 開花・豊穣開花反応");
+  if (has("草") && has("雷")) reactions.push("🌿⚡ 原激化・超激化・草激化");
+  if (has("炎") && has("水")) reactions.push("🔥💧 蒸発反応 (1.5〜2.0倍)");
+  if (has("炎") && has("氷")) reactions.push("🔥❄️ 溶解反応 (1.5〜2.0倍)");
+  if (has("水") && has("氷")) reactions.push("💧❄️ 凍結反応 (氷共鳴会心UP)");
+  if (has("雷") && has("炎")) reactions.push("⚡🔥 過負荷反応");
+  if (has("雷") && has("氷")) reactions.push("⚡❄️ 超電導反応");
+  if (has("風") && (has("炎")||has("水")||has("雷")||has("氷"))) reactions.push("🌪️ 拡散反応 (翠緑耐性-40%)");
+  if (has("岩") && (has("炎")||has("水")||has("雷")||has("氷"))) reactions.push(hasLunar ? "🪨✨ 月結晶反応 (ルナ結晶追撃)" : "🪨 結晶反応 (岩共鳴強化)");
+  if (!reactions.length) reactions.push("単元素・物理主体 (共鳴バフ)");
+
+  document.getElementById('auto-reaction-box').innerHTML = `✨ 自動検出されたパーティ反応: <strong style="color:var(--primary-dark);">${reactions.join(' ＋ ')}</strong>`;
+  return { members, reactions, hasLunar };
 }
 
 function calcTeamDPS() {
-  const mainName = document.getElementById('dps-c1').value;
-  const charData = allChars.find(c => c.n === mainName) || { m: 1.15 };
+  const { members, reactions, hasLunar } = predictAllReactions();
   const elv = parseInt(document.getElementById('dps-elv').value) || 100;
-  const stat = parseFloat(document.getElementById('dps-stat').value) || 2000;
-  const em = parseFloat(document.getElementById('dps-em').value) || 0;
-  const cr = Math.min(100, parseFloat(document.getElementById('dps-cr').value) || 50) / 100;
-  const cd = (parseFloat(document.getElementById('dps-cd').value) || 100) / 100;
   const sec = parseFloat(document.getElementById('dps-sec').value) || 20;
-  const reac = predictReaction();
   const defMult = 190 / (190 + elv + 100);
-  const critExpect = 1 + (cr * cd);
-  const emBonus = 1 + (2.78 * em) / (em + 1400) * (reac.hits > 0 ? 0.35 : 0);
-  const totalDmg = stat * (26.0 * charData.m) * 1.65 * critExpect * reac.mult * emBonus * defMult * 0.9 * (sec / 20);
+
+  let teamDmgBuff = 45, teamAtkFlat = 0, teamEmBuff = 0, totalShred = 0;
+  members.forEach((m, i) => {
+    const c = parseInt(document.getElementById('pc'+i).value) || 0;
+    const cBoost = c >= 2 ? 1.15 : 1.0;
+    teamDmgBuff += (m.buff.dmg || 0) * cBoost;
+    teamAtkFlat += (m.buff.atk || 0) * cBoost;
+    teamEmBuff += (m.buff.em || 0) * cBoost;
+    totalShred += (m.shred || 0);
+  });
+  if (members.some(m => m.e === "風")) totalShred += 40;
+  const baseRes = 0.10 - (totalShred / 100);
+  const resMult = baseRes < 0 ? 1 - (baseRes / 2) : 1 - baseRes;
+
+  let totalTeamDmg = 0;
+  let breakdown = [];
+
+  members.forEach((m, i) => {
+    const c = parseInt(document.getElementById('pc'+i).value) || 0;
+    const lv = parseInt(document.getElementById('plv'+i).value) || 9;
+    const effLv = lv + (c >= 3 ? 3 : 0);
+    const lvScale = 0.52 + (effLv * 0.048);
+    const constMult = m.cMod ? m.cMod[c] : 1.0;
+
+    let st = (parseFloat(document.getElementById('pst'+i).value) || 1800) + (m.stat === 'atk' ? teamAtkFlat : 0);
+    let em = (parseFloat(document.getElementById('pem'+i).value) || 0) + teamEmBuff;
+    let cr = Math.min(100, (parseFloat(document.getElementById('pcr'+i).value) || 50) + (reactions.some(r=>r.includes("凍結"))?15:0)) / 100;
+    let cd = (parseFloat(document.getElementById('pcd'+i).value) || 100) / 100;
+
+    const motion = ((i === 0 ? m.na * 0.8 : m.na * 0.1) + m.sk + m.br) * lvScale * constMult;
+    const critMult = 1 + (cr * cd);
+    const dmgBonusMult = 1 + (teamDmgBuff / 100);
+
+    let reactAdd = 0;
+    const emAmp = 1 + (2.78 * em) / (em + 1400);
+    const emTrans = 1 + (16 * em) / (em + 2000);
+    let ampMult = 1.0;
+    if (reactions.some(r => r.includes("蒸発") || r.includes("溶解")) && (m.e==="炎"||m.e==="水"||m.e==="氷")) ampMult = 1 + (0.35 * emAmp);
+    if (reactions.some(r => r.includes("激化")) && (m.e==="雷"||m.e==="草")) reactAdd += 1447 * 1.25 * emTrans * critMult * dmgBonusMult * 10;
+    if (reactions.some(r => r.includes("超開花") || r.includes("烈開花"))) reactAdd += 1447 * 3.0 * emTrans * (hasLunar ? critMult : 1.0) * 6;
+    if (reactions.some(r => r.includes("月感電"))) reactAdd += (st * 1.8 + 1447 * 2.2 * emTrans) * critMult * dmgBonusMult * 8;
+    else if (reactions.some(r => r.includes("感電")) && (m.e==="雷"||m.e==="水")) reactAdd += 1447 * 2.0 * emTrans * 5;
+    if (reactions.some(r => r.includes("月結晶")) && m.e==="岩") reactAdd += st * 2.4 * critMult * dmgBonusMult * 6;
+
+    const charDmg = ((st * (motion / 100) * dmgBonusMult * critMult * ampMult) + reactAdd) * defMult * resMult * (sec / 20);
+    totalTeamDmg += charDmg;
+    breakdown.push(`${m.n}(C${c}/Lv.${effLv}): 約${Math.round(charDmg/sec).toLocaleString()}/秒`);
+  });
+
   const out = document.getElementById('dps-out');
   out.style.display = "block";
-  out.innerHTML = `<div style="font-size:15px;margin-bottom:6px;">推定パーティDPS: <strong style="font-size:22px;color:var(--primary-dark);">${Math.round(totalDmg / sec).toLocaleString()}</strong> /秒</div><div class="row-item"><span>アタッカー補正</span><span>${mainName} (×${charData.m})</span></div><div class="row-item"><span>敵Lv.${elv} 防御補正</span><span>×${defMult.toFixed(3)} / 総ダメ約${Math.round(totalDmg).toLocaleString()}</span></div>`;
+  out.innerHTML = `
+    <div style="font-size:15px;margin-bottom:6px;">推定パーティ合計DPS: <strong style="font-size:23px;color:var(--primary-dark);">${Math.round(totalTeamDmg/sec).toLocaleString()}</strong> /秒</div>
+    <div class="row-item"><span>内訳 (${sec}秒ローテ)</span><span style="text-align:right;font-size:12px;">${breakdown.join('<br>')}</span></div>
+    <div class="row-item"><span>適用バフ / 耐性ダウン</span><span>ダメバフ+${Math.round(teamDmgBuff)}% / 熟知+${Math.round(teamEmBuff)} / 耐性-${totalShred}%</span></div>
+  `;
 }
 
+// --- ⑤ 意見箱＆管理者機能（ハッシュ照合） ---
+function hashPw(s) { let h = 0; for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; } return h; }
 function sendFeedback() {
   const txt = document.getElementById('fb-input').value.trim();
   if (!txt) return alert("内容を入力してください");
   feedbacks.unshift({ text: txt, date: new Date().toLocaleString('ja-JP'), reply: "" });
-  localStorage.setItem('gc_fb_v2', JSON.stringify(feedbacks));
+  localStorage.setItem('gc_fb_v4', JSON.stringify(feedbacks));
   document.getElementById('fb-input').value = "";
   if (adminLogged) renderAdminFb();
   alert("ご意見を送信しました！");
 }
-
 function loginAdmin() {
-  if (document.getElementById('admin-pw').value === "com634") {
+  const val = document.getElementById('admin-pw').value;
+  if (hashPw(val) === -1354815030) {
     adminLogged = !adminLogged;
     document.getElementById('admin-panel').style.display = adminLogged ? "block" : "none";
+    document.getElementById('admin-pw').value = "";
     if (adminLogged) renderAdminFb();
-  } else alert("パスワードが正しくありません");
+  } else alert("認証に失敗しました");
 }
-
 function adminAddChar() {
   const e = document.getElementById('adm-elem').value, n = document.getElementById('adm-name').value.trim();
-  const b = document.getElementById('adm-boss').value.trim() || "未設定ボス素材", t = document.getElementById('adm-talent').value.trim() || "未設定天賦本";
+  const b = document.getElementById('adm-boss').value.trim() || "未設定ボス", s = document.getElementById('adm-spec').value.trim() || "特産品";
+  const mob = document.getElementById('adm-mob').value.trim() || "その他敵素材", book = document.getElementById('adm-book').value.trim() || "天賦本";
   if (!n) return alert("キャラ名を入力してください");
-  customChars.push({ e, n, b, t, m: 1.25 });
-  localStorage.setItem('gc_custom_chars', JSON.stringify(customChars));
-  allChars = [...BASE_CHARS, ...customChars];
-  initElemSelects();
-  document.getElementById('adm-name').value = ""; document.getElementById('adm-boss').value = ""; document.getElementById('adm-talent').value = "";
+  const obj = { e, n, b, s, mob, book, d:0, role:"main", stat:"atk", na:1800, sk:1800, br:1800, shred:15, buff:{dmg:25,atk:0,em:0}, cMod:[1,1.15,1.25,1.35,1.45,1.7], lunar:true };
+  customChars.push(obj);
+  localStorage.setItem('gc_custom_v4', JSON.stringify(customChars));
+  allChars = [...CHAR_DB, ...customChars];
+  renderBuildSlots(); initPartyUI();
+  document.getElementById('adm-name').value = "";
   alert(`「${n} (${e}元素)」を追加しました！`);
 }
-
 function renderAdminFb() {
   const box = document.getElementById('admin-fb-list');
-  if (!feedbacks.length) { box.innerHTML = `<div class="note">まだ意見は届いていません。</div>`; return; }
-  box.innerHTML = feedbacks.map((f, idx) => `<div class="fb-card"><div class="fb-head"><span>#${feedbacks.length - idx}</span><span>${f.date}</span></div><div>${f.text.replace(/</g, "&lt;")}</div>${f.reply ? `<div class="fb-reply">管理者返信: ${f.reply.replace(/</g, "&lt;")}</div>` : ""}<div style="display:flex;gap:6px;margin-top:6px;"><input type="text" id="rep-${idx}" placeholder="返信を入力..." style="padding:5px 8px;font-size:12px;"><button class="btn blue sm" onclick="replyFb(${idx})">返信</button></div></div>`).join('');
+  if (!feedbacks.length) {
+    box.innerHTML = '<div class="note">まだ意見は届いていません。</div>';
+    return;
+  }
+  box.innerHTML = feedbacks.map((f, i) => {
+    const num = feedbacks.length - i;
+    const safeTxt = f.text.replace(/</g, "&lt;");
+    const repHtml = f.reply ? `<div class="fb-reply">返信: ${f.reply.replace(/</g, "&lt;")}</div>` : "";
+    return `<div class="fb-card">
+      <div class="fb-head"><span>#${num}</span><span>${f.date}</span></div>
+      <div>${safeTxt}</div>${repHtml}
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <input type="text" id="rep-${i}" placeholder="返信を入力" style="padding:5px;font-size:12px;">
+        <button class="btn blue sm" onclick="replyFb(${i})">返信</button>
+      </div>
+    </div>`;
+  }).join('');
 }
-
-function replyFb(idx) {
-  const val = document.getElementById('rep-' + idx).value.trim();
-  if (!val) return;
-  feedbacks[idx].reply = val;
-  localStorage.setItem('gc_fb_v2', JSON.stringify(feedbacks));
+function replyFb(i) {
+  const v = document.getElementById('rep-' + i).value.trim();
+  if (!v) return;
+  feedbacks[i].reply = v;
+  localStorage.setItem('gc_fb_v4', JSON.stringify(feedbacks));
   renderAdminFb();
 }
 
 initArt();
-initElemSelects();
+initCalDates();
 calcPrimo();
+setGachaMode(document.querySelector('#gacha-type-pills .pill'));
+initPartyUI();
 </script>
 </body>
 </html>
