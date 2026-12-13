@@ -3,308 +3,666 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Genshin Calculator (GC)</title>
+<title>Genshin Culculator</title>
 <style>
-  :root { --bg: #0f131a; --card: #19202c; --card-sub: #222b3a; --text: #eef2f7; --muted: #94a3b8; --accent: #d4af37; --blue: #3b82f6; --green: #10b981; --border: #2e3a4e; }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; max-width: 820px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 10px; padding: 10px 4px 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-  .logo { background: linear-gradient(135deg, #d4af37, #f59e0b); color: #111; font-weight: 900; padding: 6px 10px; border-radius: 8px; font-size: 16px; }
-  h1 { font-size: 20px; font-weight: 700; }
-  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
-  .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-  .tab-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --sub: #f8fafc;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --primary: #3b82f6;
+    --primary-dark: #2563eb;
+    --accent: #0f172a;
+    --green: #10b981;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 12px; line-height: 1.5; max-width: 860px; margin: 0 auto; }
+  
+  /* ヘッダー＆GCロゴ */
+  header { display: flex; align-items: center; gap: 12px; background: var(--card); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+  .gc-logo { width: 42px; height: 42px; border-radius: 11px; background: linear-gradient(135deg, #334155, #0f172a); color: #fff; font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; letter-spacing: -0.5px; box-shadow: 0 2px 6px rgba(15,23,42,0.2); flex-shrink: 0; }
+  .header-title h1 { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.3px; }
+  .header-title span { font-size: 11px; color: var(--muted); display: block; }
+
+  /* タブ */
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+  .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: 0.15s; }
+  .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* カード・汎用 */
   .section { display: none; }
   .section.active { display: block; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-  .card h2, .card h3 { font-size: 16px; margin-bottom: 12px; color: var(--accent); }
-  .sub-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
-  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .pill-btn { background: var(--card-sub); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 20px; font-size: 13px; cursor: pointer; }
-  .pill-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
-  .action-btn { background: var(--accent); color: #111; border: none; padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px; }
-  .action-btn.secondary { background: var(--blue); color: #fff; }
-  .action-btn.small { width: auto; padding: 6px 12px; font-size: 12px; margin-top: 0; }
-  input, select, textarea { background: var(--card-sub); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; width: 100%; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.03); }
+  .card h2 { font-size: 16px; font-weight: 800; color: var(--accent); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+  .card h3 { font-size: 14px; font-weight: 700; color: var(--text); margin: 12px 0 8px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 8px; background: var(--sub); padding: 8px 10px; border-radius: 8px; border: 1px solid #e2e8f0; }
+
+  /* ボタン・フォーム */
+  .pill-group { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill { background: var(--sub); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 11px 16px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px; }
+  .btn.blue { background: var(--primary); }
+  .btn.sub { background: #e2e8f0; color: var(--text); }
+  .btn.sm { width: auto; padding: 7px 12px; font-size: 12px; margin-top: 0; }
+
+  input, select, textarea { background: var(--sub); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 14px; width: 100%; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); background: #fff; }
   input[type="number"] { text-align: right; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  .art-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-  .art-table th { font-size: 12px; color: var(--muted); text-align: center; padding-bottom: 6px; }
-  .art-table td { padding: 4px 3px; text-align: center; }
-  .art-table td:first-child { text-align: left; font-weight: 600; font-size: 13px; white-space: nowrap; }
-  .art-score { font-weight: 700; color: var(--accent); font-size: 14px; min-width: 48px; }
-  .total-box { display: flex; justify-content: space-between; align-items: center; background: var(--card-sub); padding: 12px 16px; border-radius: 10px; margin-top: 12px; border: 1px solid var(--accent); }
-  .total-val { font-size: 24px; font-weight: 800; color: var(--accent); }
-  .rank-badge { font-size: 13px; padding: 3px 8px; border-radius: 6px; background: #334155; font-weight: 700; }
-  .result-box { background: var(--card-sub); border-radius: 10px; padding: 12px; margin-top: 12px; border-left: 4px solid var(--green); font-size: 14px; }
-  .stat-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--border); }
-  .stat-row:last-child { border-bottom: none; }
-  .msg-item { background: var(--card-sub); padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; }
-  .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
-  footer { text-align: center; font-size: 11px; color: var(--muted); padding: 16px 8px 32px; border-top: 1px solid var(--border); margin-top: 20px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  .check-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); }
+
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .g3 { grid-template-columns: 1fr 1fr; } }
+
+  /* 聖遺物テーブル */
+  .art-tbl { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .art-tbl th { font-size: 12px; color: var(--muted); padding-bottom: 6px; text-align: center; }
+  .art-tbl td { padding: 4px 3px; text-align: center; }
+  .art-tbl td:first-child { text-align: left; font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .sc-cell { font-weight: 800; color: var(--primary-dark); font-size: 14px; min-width: 48px; }
+  .total-bar { display: flex; justify-content: space-between; align-items: center; background: var(--sub); border: 2px solid var(--border); padding: 12px 16px; border-radius: 12px; margin-top: 12px; }
+  .total-num { font-size: 26px; font-weight: 900; color: var(--accent); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; background: #e2e8f0; color: var(--accent); }
+
+  /* 結果表示ボックス */
+  .res-box { background: var(--sub); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; }
+  .row-item { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--border); }
+  .row-item:last-child { border-bottom: none; }
+
+  /* 意見箱 */
+  .fb-card { background: var(--sub); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+  .fb-head { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .fb-reply { margin-top: 6px; padding: 6px 8px; background: #e0f2fe; border-radius: 6px; color: #0369a1; font-size: 12px; font-weight: 600; }
 </style>
 </head>
 <body>
-<header><div class="logo">GC</div><h1>Genshin Calculator</h1></header>
+
+<header>
+  <div class="gc-logo">GC</div>
+  <div class="header-title">
+    <h1>Genshin Culculator</h1>
+    <span>聖遺物・育成素材・祈願・簡易DPS 総合ツール</span>
+  </div>
+</header>
+
 <nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('artifact', this)">🏆 聖遺物スコア</button>
-  <button class="tab-btn" onclick="switchTab('material', this)">👤 キャラ素材・樹脂</button>
-  <button class="tab-btn" onclick="switchTab('gacha', this)">🌟 祈願・原石計算</button>
-  <button class="tab-btn" onclick="switchTab('dps', this)">⚔ 簡易DPS推定</button>
-  <button class="tab-btn" onclick="switchTab('feedback', this)">📮 意見箱</button>
+  <button class="tab-btn active" onclick="openTab('art', this)">🏆 聖遺物スコア</button>
+  <button class="tab-btn" onclick="openTab('mat', this)">🎒 育成・素材</button>
+  <button class="tab-btn" onclick="openTab('gacha', this)">🌠 祈願・原石</button>
+  <button class="tab-btn" onclick="openTab('dps', this)">⚔ 簡易DPS</button>
+  <button class="tab-btn" onclick="openTab('info', this)">📮 意見箱・規約</button>
 </nav>
 
-<section id="tab-artifact" class="section active">
+<!-- ① 聖遺物スコア -->
+<section id="sec-art" class="section active">
   <div class="card">
     <h2>🏆 聖遺物スコア計算</h2>
-    <label>換算ステ</label>
-    <div class="btn-group" id="conv-stat-btns">
-      <button class="pill-btn active" data-stat="攻撃力%" data-mult="1" onclick="selectConvStat(this)">⚔ 攻撃力%</button>
-      <button class="pill-btn" data-stat="HP%" data-mult="1" onclick="selectConvStat(this)">❤ HP%</button>
-      <button class="pill-btn" data-stat="防御力%" data-mult="0.8" onclick="selectConvStat(this)">🛡 防御力%</button>
-      <button class="pill-btn" data-stat="元素熟知" data-mult="0.25" onclick="selectConvStat(this)">🌿 元素熟知</button>
-      <button class="pill-btn" data-stat="元素チャージ" data-mult="0.9" onclick="selectConvStat(this)">🔋 元素チャージ</button>
+    <label>換算ステータス（会心率×2 + 会心ダメ + 選択ステ）</label>
+    <div class="pill-group" id="conv-pills">
+      <button class="pill active" data-st="攻撃力%" data-m="1" onclick="setConv(this)">⚔️ 攻撃力%</button>
+      <button class="pill" data-st="HP%" data-m="1" onclick="setConv(this)">❤️ HP%</button>
+      <button class="pill" data-st="防御力%" data-m="0.8" onclick="setConv(this)">🛡️ 防御力%</button>
+      <button class="pill" data-st="元素熟知" data-m="0.25" onclick="setConv(this)">🍃 元素熟知</button>
+      <button class="pill" data-st="元素チャージ" data-m="0.9" onclick="setConv(this)">⚡ 元素チャージ</button>
     </div>
-    <table class="art-table">
-      <thead><tr><th>部位</th><th>会心率</th><th>会心ダメ</th><th id="conv-header">攻撃力%</th><th>スコア</th></tr></thead>
-      <tbody id="art-tbody"></tbody>
+
+    <table class="art-tbl">
+      <thead><tr><th>部位</th><th>🎯 会心率</th><th>💥 会心ダメ</th><th id="conv-th">⚔️ 攻撃力%</th><th>スコア</th></tr></thead>
+      <tbody id="art-body"></tbody>
     </table>
-    <div class="total-box">
-      <div><div style="font-size:12px; color:var(--muted);">合計スコア</div><span class="rank-badge" id="score-rank">未入力</span></div>
-      <div class="total-val" id="total-score">0.0</div>
-    </div>
-    <button class="pill-btn" style="margin-top:10px; width:100%;" onclick="resetArtifacts()">数値をリセット</button>
-  </div>
-  <div class="card">
-    <h3>🏆 全プレイヤー内の順位（非公式の外部サイト）</h3>
-    <div style="display:flex; gap:8px; align-items:center;">
-      <input type="text" id="akasha-uid" placeholder="UIDを入力 (例: 800000000)" maxlength="10">
-      <button class="action-btn secondary small" style="white-space:nowrap; padding:10px 14px;" onclick="openAkasha()">Akashaで順位を見る ↗</button>
-    </div>
-    <p class="sub-note">このページからは外部データを取得できないため、順位はAkasha System側で表示されます。ゲーム内でキャラをショーケースに設定してください。</p>
-  </div>
-</section>
 
-<section id="tab-material" class="section">
-  <div class="card">
-    <h2>👤 キャラ別素材・育成周回計算</h2>
-    <label>対象キャラクター選択</label>
-    <select id="char-select" onchange="loadCharData()"></select>
-    <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
-      <h3>➕ 新キャラを手動追加</h3>
-      <div class="grid-2">
-        <div><label>キャラ名</label><input type="text" id="new-char-name" placeholder="例: アナスターシャ"></div>
-        <div><label>天賦曜日</label><select id="new-char-day"><option value="月・木・日">月・木・日</option><option value="火・金・日">火・金・日</option><option value="水・土・日">水・土・日</option></select></div>
+    <div class="total-bar">
+      <div>
+        <div style="font-size:12px; color:var(--muted); font-weight:700;">5部位 合計スコア</div>
+        <span class="badge" id="art-rank">未入力</span>
       </div>
-      <button class="action-btn secondary" onclick="addNewChar()">追加</button>
-      <p class="sub-note">追加したキャラはこのブラウザに保存され、素材とDPSで選べます。</p>
+      <div class="total-num" id="art-total">0.0</div>
     </div>
+    <button class="btn sub" onclick="resetArt()">数値をリセット</button>
   </div>
+
   <div class="card">
-    <h3>💎 樹脂・周回数シミュレーター（Ver.7.3基準）</h3>
-    <div class="grid-2">
-      <div><label>秘境の周回数</label><input type="number" id="mat-domain" value="60" min="0" oninput="calcResin()"></div>
-      <div><label>曜日</label><div class="btn-group" id="day-btns" style="margin-bottom:0;"><button class="pill-btn active" onclick="selectDay(this)">月・木・日</button><button class="pill-btn" onclick="selectDay(this)">火・金・日</button><button class="pill-btn" onclick="selectDay(this)">水・土・日</button></div></div>
-      <div><label>ボス回数</label><input type="number" id="mat-boss" value="20" min="0" oninput="calcResin()"></div>
-      <div><label>週ボス/週</label><input type="number" id="mat-weekly" value="3" min="0" max="10" oninput="calcResin()"></div>
-      <div style="grid-column: span 2;"><label>地脈の奔流 開始日</label><input type="date" id="mat-leyline-date" onchange="calcResin()"></div>
+    <h2>🌐 プレイヤー全体での立ち位置（Akasha System連携）</h2>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="uid-art" placeholder="UIDを入力 (例: 800000000)" maxlength="10">
+      <button class="btn blue sm" style="white-space:nowrap;" onclick="goAkasha('uid-art')">順位を見る ↗</button>
     </div>
-    <div class="result-box" id="resin-result"></div>
-    <p class="sub-note">Ver.7.3の42日間、1日180樹脂。奔流は7日間・1日3回で計算（開催日は告知を確認して入力）。</p>
-  </div>
-</section>
-<section id="tab-gacha" class="section">
-  <div class="card">
-    <h2>🌟 Ver.7.3 獲得原石計算</h2>
-    <div class="grid-3">
-      <div><label>デイリー(42日)</label><input type="number" id="ev-daily" value="2520"></div>
-      <div><label>イベント/探索</label><input type="number" id="ev-event" value="4200"></div>
-      <div><label>螺旋/シアター</label><input type="number" id="ev-abyss" value="2400"></div>
-    </div>
-    <button class="action-btn secondary" onclick="sendEventGems()">ガチャ計算へ送る</button>
-    <p class="sub-note">イベントの初期値はVer.7.3の事前予想を参考にした目安です。バージョンに合わせて書き換えてください。螺旋の層ごとの配分は概算です。</p>
-  </div>
-  <div class="card">
-    <h2>🎲 祈願シミュレーター</h2>
-    <label>祈願の種類</label>
-    <div class="btn-group" id="banner-btns">
-      <button class="pill-btn active" data-type="char" onclick="selectBanner(this)">👤 キャラ</button>
-      <button class="pill-btn" data-type="weapon" onclick="selectBanner(this)">⚔ 武器</button>
-      <button class="pill-btn" data-type="chronicled" onclick="selectBanner(this)">📜 集録</button>
-    </div>
-    <div class="grid-2">
-      <div><label>💠 原石</label><input type="number" id="g-gems" value="0" min="0" oninput="updatePullCount()"></div>
-      <div><label>🌟 紡がれた運命</label><input type="number" id="g-fates" value="0" min="0" oninput="updatePullCount()"></div>
-      <div><label>天井カウント</label><input type="number" id="g-pity" value="0" min="0" max="89"></div>
-      <div><label>ほしい枚数</label><input type="number" id="g-target" value="1" min="1" max="7"></div>
-      <div><label>連続すり抜け回数</label><input type="number" id="g-loss-streak" value="0" min="0" max="3"></div>
-      <div style="display:flex; align-items:center; padding-top:18px;"><input type="checkbox" id="g-guaranteed" style="width:auto; margin-right:8px;"><label for="g-guaranteed" style="margin:0; color:var(--text);">次はピックアップ確定</label></div>
-    </div>
-    <div style="margin-top:10px; font-size:13px; color:var(--muted);">合計引ける回数: <strong id="total-pulls-disp" style="color:var(--accent);">0</strong> 連</div>
-    <button class="action-btn" onclick="runGachaSim()">シミュレーション</button>
-    <div class="result-box" id="gacha-result" style="display:none;"></div>
+    <div class="note">外部サイト（Akasha System）のプロフィールページを開きます。リンクを貼ることは合法であり違法性はありません。ゲーム内プロフィールでキャラ詳細を公開設定にしてご利用ください。</div>
   </div>
 </section>
 
-<section id="tab-dps" class="section">
+<!-- ② 育成・素材 -->
+<section id="sec-mat" class="section">
   <div class="card">
-    <h2>⚔ 簡易DPS推定</h2>
-    <div class="grid-2">
-      <div><label>メインアタッカー</label><select id="dps-main"></select></div>
-      <div><label>編成タイプ</label><select id="dps-team"><option value="vaporize">蒸発・溶解編成</option><option value="aggravate">激化・超開花編成</option><option value="freeze">凍結・氷共鳴編成</option><option value="hyper">単元素・ハイパー</option></select></div>
-      <div><label>敵レベル</label><div class="btn-group" id="enemy-lv-btns" style="margin-bottom:0;"><button class="pill-btn active" data-lv="90" onclick="selectEnemyLv(this)">90</button><button class="pill-btn" data-lv="100" onclick="selectEnemyLv(this)">100</button><button class="pill-btn" data-lv="110" onclick="selectEnemyLv(this)">110</button></div></div>
-      <div><label>ローテ秒</label><input type="number" id="dps-rot" value="20" min="5" max="60"></div>
-      <div><label>参照ステータス (攻撃力等)</label><input type="number" id="dps-atk" value="2000" min="500"></div>
-      <div><label>聖遺物スコア</label><input type="number" id="dps-art-score" value="180" step="0.1"></div>
+    <h2>🎒 キャラ別 育成素材・樹脂計算</h2>
+    <div class="g2">
+      <div>
+        <label>1. 元素を選択</label>
+        <select id="mat-elem" onchange="filterChars('mat-elem', 'mat-char')"></select>
+      </div>
+      <div>
+        <label>2. キャラクターを選択</label>
+        <select id="mat-char" onchange="onSelectMatChar()"></select>
+      </div>
     </div>
-    <button class="action-btn" onclick="calcDPS()">DPSを計算する</button>
-    <div class="result-box" id="dps-result" style="display:none;"></div>
-    <p class="sub-note">簡易推定です（Akashaの計算とは別物）。天賦倍率は役割ごとの仮の値、ダメバフ60%、敵の耐性10%で計算し、反応の種類と回数は編成から推測します。月反応と星反応は未対応です。同じ条件で装備を比べる目安にしてください。</p>
+    <div id="char-mat-info" class="res-box" style="margin-top:10px;"></div>
+
+    <h3>💎 周回数・樹脂シミュレーター</h3>
+    <div class="g2">
+      <div><label>📖 天賦・武器秘境 (周回数)</label><input type="number" id="m-dom" value="40" min="0" oninput="calcMat()"></div>
+      <div><label>👹 フィールドボス (討伐回数)</label><input type="number" id="m-boss" value="20" min="0" oninput="calcMat()"></div>
+      <div><label>🐉 週ボス (1週あたりの回数)</label><input type="number" id="m-wk" value="3" min="0" max="10" oninput="calcMat()"></div>
+      <div><label>🌿 地脈の奔流 開始日 (任意)</label><input type="date" id="m-ley" onchange="calcMat()"></div>
+    </div>
+    <div class="res-box" id="mat-res"></div>
+  </div>
+</section>
+<!-- ③ 祈願・原石 -->
+<section id="sec-gacha" class="section">
+  <div class="card">
+    <h2>💠 獲得原石・配布石 計算機</h2>
+    <h3>📅 基本・イベント報酬</h3>
+    <div class="g3">
+      <div><label>🗓️ デイリー(42日)</label><input type="number" id="p-daily" value="2520" min="0"></div>
+      <div><label>🎪 メインイベント</label><input type="number" id="p-ev-main" value="1000" min="0"></div>
+      <div><label>🎈 サブイベント1</label><input type="number" id="p-ev-sub1" value="420" min="0"></div>
+      <div><label>🎈 サブイベント2</label><input type="number" id="p-ev-sub2" value="420" min="0"></div>
+      <div><label>🗺️ 新マップ探索(任意)</label><input type="number" id="p-map" value="0" min="0"></div>
+      <div>
+        <label>🎉 周年・海灯祭配布</label>
+        <select id="p-fest">
+          <option value="0">なし (0連)</option>
+          <option value="1600">10連分 (1,600原石相当)</option>
+          <option value="3200">20連分 (3,200原石相当)</option>
+        </select>
+      </div>
+    </div>
+
+    <h3>📜 魔神任務・課金コンテンツ</h3>
+    <div class="g2">
+      <div>
+        <label>📖 魔神任務クリア報酬</label>
+        <select id="p-archon">
+          <option value="0">なし / クリア済</option>
+          <option value="220">通常1幕 (60+1連=220相当)</option>
+          <option value="780">期間内クリア (560+60+1連=780相当)</option>
+        </select>
+      </div>
+      <div>
+        <label>👑 課金パス (空月・紀行)</label>
+        <select id="p-pass">
+          <option value="0">無課金 (なし)</option>
+          <option value="3780">空月の祝福のみ (3,780)</option>
+          <option value="1320">天空紀行のみ (680+4連=1,320相当)</option>
+          <option value="5100">空月 ＋ 天空紀行 (5,100相当)</option>
+        </select>
+      </div>
+    </div>
+
+    <h3>⚔️ 高難易度コンテンツ達成見込み</h3>
+    <div class="g3">
+      <div>
+        <label>🌀 深境螺旋 (最大800)</label>
+        <select id="p-abyss">
+          <option value="0">未挑戦 (0)</option>
+          <option value="200">9層クリア (200)</option>
+          <option value="400">10層まで (400)</option>
+          <option value="600">11層まで (600)</option>
+          <option value="800" selected>12層全星 (800)</option>
+        </select>
+      </div>
+      <div>
+        <label>🎭 幻想シアター (星報酬)</label>
+        <select id="p-theater">
+          <option value="0">未挑戦 (0)</option>
+          <option value="220">3幕クリア (220)</option>
+          <option value="440">6幕クリア (440)</option>
+          <option value="620">8幕クリア (620)</option>
+          <option value="800" selected>10幕全星クリア (800)</option>
+        </select>
+      </div>
+      <div>
+        <label>🔥 幽境の激戦 (原石枠)</label>
+        <select id="p-stygian">
+          <option value="0">未挑戦 (0)</option>
+          <option value="150">イージークリア (150)</option>
+          <option value="300">ノーマルまで (300)</option>
+          <option value="450" selected>ハードまで全回収 (450)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="res-box" id="primo-summary"></div>
+    <button class="btn blue" onclick="applyPrimoToGacha()">この獲得分を下の祈願計算に加算する</button>
+  </div>
+
+  <div class="card">
+    <h2>🌠 祈願シミュレーター</h2>
+    <label>祈願の種類（選択すると天井・ルールが切り替わります）</label>
+    <div class="pill-group" id="gacha-type-pills">
+      <button class="pill active" data-mode="char" onclick="setGachaMode(this)">👤 キャラ祈願 (天井90/明光あり)</button>
+      <button class="pill" data-mode="weapon" onclick="setGachaMode(this)">⚔️ 武器祈願 (天井80/軌定・明光)</button>
+      <button class="pill" data-mode="chronicled" onclick="setGachaMode(this)">📜 集録祈願 (天井90/明光なし)</button>
+    </div>
+
+    <div id="gacha-rule-badge" class="note" style="margin-bottom:10px;">
+      <strong>ルール:</strong> 天井90連（74連目から確率UP）。すり抜け後次回確定。3回連続すり抜け時は「掴みし明光」により確定。
+    </div>
+
+    <div class="g2">
+      <div><label>💠 所持原石</label><input type="number" id="g-gems" value="0" min="0" oninput="calcTotalPulls()"></div>
+      <div><label>🌟 紡がれた運命</label><input type="number" id="g-fates" value="0" min="0" oninput="calcTotalPulls()"></div>
+      <div><label>🔢 現在の天井カウント</label><input type="number" id="g-pity" value="0" min="0" max="89"></div>
+      <div><label>🎯 目標枚数 (無凸=1, 完凸=7)</label><input type="number" id="g-target" value="1" min="1" max="7"></div>
+      <div id="wrap-streak"><label>✨ 連続すり抜け回数 (掴みし明光)</label><input type="number" id="g-streak" value="0" min="0" max="3"></div>
+      <div id="wrap-fate-pt" style="display:none;"><label>🧭 現在の命定値 (軌定)</label><select id="g-fate-pt"><option value="0">0 (未蓄積)</option><option value="1">1 (次回PU武器確定)</option></select></div>
+    </div>
+    <label class="check-row" style="margin-top:6px;">
+      <input type="checkbox" id="g-guar"> 次回ピックアップ確定状態（直前にすり抜け済）
+    </label>
+
+    <div style="margin-top:8px; font-size:13px; font-weight:700;">合計引ける回数: <span id="g-total-pulls" style="color:var(--primary-dark); font-size:16px;">0</span> 連</div>
+    <button class="btn" onclick="simulateGacha()">シミュレーション</button>
+    <div class="res-box" id="gacha-out" style="display:none;"></div>
   </div>
 </section>
 
-<section id="tab-feedback" class="section">
+<!-- ④ 簡易DPS -->
+<section id="sec-dps" class="section">
   <div class="card">
-    <h2>📮 意見箱</h2>
-    <textarea id="fb-text" rows="3" placeholder="不具合報告や追加してほしい機能などを入力..."></textarea>
-    <button class="action-btn" onclick="submitFeedback()">管理者に送る</button>
-    <p class="sub-note">内容はこのアプリのブラウザ内に保存され、管理者と送った本人が読めます。</p>
+    <h2>⚔️ パーティ自動反応・簡易DPS計算</h2>
+    <label>パーティ編成（元素を選ぶとキャラが選べます）</label>
+    <div class="g2" style="margin-bottom:8px;">
+      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
+        <label>1枠目 (メインアタッカー)</label>
+        <select id="dps-e1" onchange="filterChars('dps-e1','dps-c1'); predictReaction();" style="margin-bottom:6px;"></select>
+        <select id="dps-c1" onchange="predictReaction()"></select>
+      </div>
+      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
+        <label>2枠目 (サブ・サポーター)</label>
+        <select id="dps-e2" onchange="filterChars('dps-e2','dps-c2'); predictReaction();" style="margin-bottom:6px;"></select>
+        <select id="dps-c2" onchange="predictReaction()"></select>
+      </div>
+      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
+        <label>3枠目 (サブ・サポーター)</label>
+        <select id="dps-e3" onchange="filterChars('dps-e3','dps-c3'); predictReaction();" style="margin-bottom:6px;"></select>
+        <select id="dps-c3" onchange="predictReaction()"></select>
+      </div>
+      <div class="card" style="padding:10px; margin-bottom:0; background:var(--sub);">
+        <label>4枠目 (ヒーラー・シールド)</label>
+        <select id="dps-e4" onchange="filterChars('dps-e4','dps-c4'); predictReaction();" style="margin-bottom:6px;"></select>
+        <select id="dps-c4" onchange="predictReaction()"></select>
+      </div>
+    </div>
+
+    <div id="auto-reaction-box" class="note" style="margin-bottom:10px; font-weight:600; color:var(--accent);"></div>
+
+    <div class="g3">
+      <div><label>敵レベル選択</label><select id="dps-elv"><option value="90">Lv.90 (フィールド)</option><option value="100" selected>Lv.100 (螺旋12層)</option><option value="110">Lv.110 (高難度ボス)</option></select></div>
+      <div><label>メイン参照ステ (攻撃/HP等)</label><input type="number" id="dps-stat" value="2100" min="500"></div>
+      <div><label>元素熟知</label><input type="number" id="dps-em" value="120" min="0"></div>
+      <div><label>会心率 (%)</label><input type="number" id="dps-cr" value="75" min="5" max="100"></div>
+      <div><label>会心ダメージ (%)</label><input type="number" id="dps-cd" value="180" min="50"></div>
+      <div><label>1ローテ秒数</label><input type="number" id="dps-sec" value="20" min="10" max="40"></div>
+    </div>
+
+    <button class="btn" onclick="calcTeamDPS()">DPSを計算する</button>
+    <div class="res-box" id="dps-out" style="display:none;"></div>
+
+    <h3>🌐 アーカーシャ基準の詳細スコア・順位確認</h3>
+    <div style="display:flex; gap:8px;">
+      <input type="text" id="uid-dps" placeholder="UIDを入力 (例: 800000000)" maxlength="10">
+      <button class="btn blue sm" style="white-space:nowrap;" onclick="goAkasha('uid-dps')">Akashaで計測 ↗</button>
+    </div>
   </div>
+</section>
+
+<!-- ⑤ 意見箱・規約 -->
+<section id="sec-info" class="section">
   <div class="card">
-    <h3>🔐 管理者用：届いた意見</h3>
+    <h2>⚠️ 免責事項・ご利用上の注意</h2>
+    <div class="note" style="line-height:1.7; color:var(--text);">
+      ・本サイト「Genshin Culculator」は個人制作の非公式ファンツールです。<br>
+      ・<strong>計算結果には誤りや概算・推定が含まれる場合があります。</strong>実際のゲーム内数値・確率・配布量とは異なることがあるため、必ずゲーム内表記や公式のお知らせをご確認ください。<br>
+      ・聖遺物やDPSの外部参照リンク（Akasha System）は公開プロフィールページへのリンクであり、本サイト側で個人データや認証情報を取得・保存することはありません。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📮 意見箱（不具合報告・要望）</h2>
+    <label>ご意見・追加してほしい機能</label>
+    <textarea id="fb-input" rows="3" placeholder="例：〇〇のボス素材を追加してほしい、計算がずれている等"></textarea>
+    <button class="btn blue" onclick="sendFeedback()">送信する</button>
+    <div class="note">送信された内容はブラウザ内に保存されます。管理者ログイン後に閲覧・返信が可能です。</div>
+  </div>
+
+  <div class="card">
+    <h2>🔐 管理者メニュー（パスワード: com634）</h2>
     <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <input type="password" id="admin-pass" placeholder="管理者パスワード (初期: 6340)">
-      <button class="action-btn secondary small" onclick="toggleAdmin()">表示切替</button>
+      <input type="password" id="admin-pw" placeholder="管理者パスワードを入力">
+      <button class="btn sm" style="white-space:nowrap;" onclick="loginAdmin()">ログイン / 切替</button>
     </div>
-    <div id="fb-list"></div>
+
+    <div id="admin-panel" style="display:none;">
+      <h3>➕ 新キャラクター手動追加（全リストに即時反映）</h3>
+      <div class="g2">
+        <div><label>元素</label><select id="adm-elem"><option value="風">風</option><option value="炎">炎</option><option value="水">水</option><option value="雷">雷</option><option value="氷">氷</option><option value="岩">岩</option><option value="草">草</option></select></div>
+        <div><label>キャラ名</label><input type="text" id="adm-name" placeholder="例: 新キャラ名"></div>
+        <div><label>フィールドボス素材</label><input type="text" id="adm-boss" placeholder="例: 〇〇の核"></div>
+        <div><label>天賦本・週ボス素材</label><input type="text" id="adm-talent" placeholder="例: 「〇〇」の哲学 / 週ボス素材"></div>
+      </div>
+      <button class="btn" onclick="adminAddChar()">キャラを追加して保存</button>
+
+      <h3 style="margin-top:16px;">📩 届いた意見一覧・返信</h3>
+      <div id="admin-fb-list"></div>
+    </div>
   </div>
 </section>
-
-<footer><strong>⚠ ご注意</strong><br>計算結果には誤りがある場合があります。確率やダメージは推定を含みます。ゲーム内の表示や公式のお知らせも確認してください。本ツールは非公式です。</footer>
-
 <script>
-const DEFAULT_CHARS = [{name:"アナスターシャ (氷神)",day:"月・木・日"},{name:"ダニカ",day:"火・金・日"},{name:"クロリンデ",day:"水・土・日"},{name:"シハク",day:"月・木・日"},{name:"コロンビーナ",day:"火・金・日"},{name:"マーヴィカ",day:"月・木・日"}];
-let savedChars = JSON.parse(localStorage.getItem('gc_chars')) || DEFAULT_CHARS;
-let feedbacks = JSON.parse(localStorage.getItem('gc_feedbacks')) || [];
-let currentConvStat = { name: "攻撃力%", mult: 1 }, currentBanner = "char", currentEnemyLv = 90, isAdminOpen = false;
+const ELEM_ICONS = { "風": "🌪️ 風元素", "炎": "🔥 炎元素", "水": "💧 水元素", "雷": "⚡ 雷元素", "氷": "❄️ 氷元素", "岩": "🪨 岩元素", "草": "🌿 草元素" };
 
-function switchTab(id, btn) {
+const BASE_CHARS = [
+  // 風元素（初期選択：風旅人）
+  { e: "風", n: "旅人 (風)", b: "不要 (冒険ランク報酬)", t: "「自由」「抗争」「詩文」 / 東風の吐息", m: 1.0 },
+  { e: "風", n: "ジン", b: "暴風の種", t: "「抗争」の哲学 / 東風の羽根", m: 1.05 },
+  { e: "風", n: "ウェンティ", b: "暴風の種", t: "「詩文」の哲学 / 北風のしっぽ", m: 1.1 },
+  { e: "風", n: "スクロース", b: "暴風の種", t: "「自由」の哲学 / 北風の魂", m: 1.0 },
+  { e: "風", n: "魈", b: "未熟の玉", t: "「繁栄」の哲学 / 武煉の魂・孤影", m: 1.25 },
+  { e: "風", n: "楓原万葉", b: "魔偶の芯", t: "「勤労」の哲学 / 鍍金の鱗", m: 1.15 },
+  { e: "風", n: "早柚", b: "魔偶の芯", t: "「天光」の哲学 / 鍍金の鱗", m: 1.0 },
+  { e: "風", n: "鹿野院平蔵", b: "符文の歯車", t: "「浮世」の哲学 / 万劫の真意", m: 1.1 },
+  { e: "風", n: "放浪者", b: "永続コア", t: "「篤行」の哲学 / 空行の虚鈴", m: 1.28 },
+  { e: "風", n: "ファルザン", b: "導光四面体", t: "「忠言」の哲学 / 傀儡の糸", m: 1.08 },
+  { e: "風", n: "リネット", b: "奇械部品・コッペリア", t: "「秩序」の哲学 / 亘古の黒き羽", m: 1.05 },
+  { e: "風", n: "閑雲", b: "凝雲の鱗甲", t: "「黄金」の哲学 / 呑天の鯨・只角", m: 1.12 },
+  { e: "風", n: "チャスカ", b: "深邃の鉤爪", t: "「紛争」の哲学 / 絹織りの羽", m: 1.32 },
+  { e: "風", n: "藍硯", b: "秘源の機構・コア", t: "「勤労」の哲学 / 蝕滅の陽炎", m: 1.08 },
+  { e: "風", n: "イファ", b: "秘源の機構・コア", t: "「紛争」の哲学 / 昇揚のサンプル", m: 1.1 },
+
+  // 炎元素
+  { e: "炎", n: "アンバー", b: "常燃の火種", t: "「自由」の哲学 / 東風の吐息", m: 1.0 },
+  { e: "炎", n: "ディルック", b: "常燃の火種", t: "「抗争」の哲学 / 東風の羽根", m: 1.12 },
+  { e: "炎", n: "香菱", b: "常燃の火種", t: "「勤労」の哲学 / 東風の爪", m: 1.22 },
+  { e: "炎", n: "ベネット", b: "常燃の火種", t: "「抗争」の哲学 / 東風の羽根", m: 1.15 },
+  { e: "炎", n: "クレー", b: "常燃の火種", t: "「自由」の哲学 / 北風のリング", m: 1.15 },
+  { e: "炎", n: "辛炎", b: "常燃の火種", t: "「黄金」の哲学 / 吞天の鯨・只角", m: 1.0 },
+  { e: "炎", n: "胡桃", b: "未熟の玉", t: "「勤労」の哲学 / 魔王の刃・残片", m: 1.30 },
+  { e: "炎", n: "煙緋", b: "未熟の玉", t: "「黄金」の哲学 / 血玉の枝", m: 1.12 },
+  { e: "炎", n: "宵宮", b: "陰燃の珠", t: "「浮世」の哲学 / 龍王の冠", m: 1.24 },
+  { e: "炎", n: "トーマ", b: "陰燃の珠", t: "「浮世」の哲学 / 獄炎の蝶", m: 1.0 },
+  { e: "炎", n: "ディシア", b: "導光四面体", t: "「篤行」の哲学 / 傀儡の糸", m: 1.08 },
+  { e: "炎", n: "リネ", b: "帝王の決断", t: "「公平」の哲学 / 亘古の黒き羽", m: 1.28 },
+  { e: "炎", n: "シュヴルーズ", b: "原海麟角", t: "「秩序」の哲学 / 光なき渦の眼", m: 1.1 },
+  { e: "炎", n: "嘉明", b: "帝王の決断", t: "「繁栄」の哲学 / 光なき質塊", m: 1.2 },
+  { e: "炎", n: "アルレッキーノ", b: "金色旋律の断章", t: "「秩序」の哲学 / 残火の燈燭", m: 1.36 },
+  { e: "炎", n: "旅人 (炎)", b: "不要 (ナタ任務報酬)", t: "「角逐」「焚燼」「紛争」 / 蝕滅の陽炎", m: 1.12 },
+  { e: "炎", n: "マーヴィカ", b: "秘源の機構・コア", t: "「角逐」の哲学 / 蝕滅の陽炎", m: 1.42 },
+  { e: "炎", n: "ドゥリン", b: "灼熱の龍核", t: "「詩文」の哲学 / 昇揚のサンプル・王", m: 1.34 },
+
+  // 水元素
+  { e: "水", n: "バーバラ", b: "浄水の心", t: "「自由」の哲学 / 北風のリング", m: 1.0 },
+  { e: "水", n: "行秋", b: "浄水の心", t: "「黄金」の哲学 / 北風のしっぽ", m: 1.2 },
+  { e: "水", n: "モナ", b: "浄水の心", t: "「抗争」の哲学 / 北風のリング", m: 1.1 },
+  { e: "水", n: "タルタリヤ", b: "浄水の心", t: "「自由」の哲学 / 魔王の刃・残片", m: 1.24 },
+  { e: "水", n: "珊瑚宮心海", b: "排他の露", t: "「浮世」の哲学 / 獄炎の蝶", m: 1.12 },
+  { e: "水", n: "神里綾人", b: "排他の露", t: "「風雅」の哲学 / 凶将の手眼", m: 1.24 },
+  { e: "水", n: "夜蘭", b: "符文の歯車", t: "「繁栄」の哲学 / 鍍金の鱗", m: 1.28 },
+  { e: "水", n: "キャンディス", b: "導光四面体", t: "「忠言」の哲学 / 禍神の禊涙", m: 1.02 },
+  { e: "水", n: "ニィロウ", b: "永続コア", t: "「篤行」の哲学 / 禍神の禊涙", m: 1.22 },
+  { e: "水", n: "ヌヴィレット", b: "原海麟角", t: "「公平」の哲学 / 亘古の黒き羽", m: 1.40 },
+  { e: "水", n: "フリーナ", b: "超越に至らぬ水", t: "「正義」の哲学 / 光なき質塊", m: 1.35 },
+  { e: "水", n: "旅人 (水)", b: "不要 (冒険ランク報酬)", t: "「公平」「正義」「秩序」 / 亘古の黒き羽", m: 1.0 },
+  { e: "水", n: "シグウィン", b: "超越に至らぬ水", t: "「公平」の哲学 / 光なき渦の眼", m: 1.1 },
+  { e: "水", n: "ムアラニ", b: "マーク・オブ・ザ・バインディング", t: "「角逐」の哲学 / 光なき質塊", m: 1.36 },
+  { e: "水", n: "ダリア", b: "超越に至らぬ水", t: "「詩文」の哲学 / 昇揚のサンプル・騎士", m: 1.12 },
+  { e: "水", n: "コロンビーナ", b: "月影の結晶核", t: "「月光」の哲学 / 蒼白の聖冠", m: 1.38 },
+
+  // 雷元素
+  { e: "雷", n: "リサ", b: "雷光のプリズム", t: "「詩文」の哲学 / 東風の爪", m: 1.05 },
+  { e: "雷", n: "レザー", b: "雷光のプリズム", t: "「抗争」の哲学 / 東風の爪", m: 1.08 },
+  { e: "雷", n: "フィッシュル", b: "雷光のプリズム", t: "「詩文」の哲学 / 北風の魂", m: 1.2 },
+  { e: "雷", n: "北斗", b: "雷光のプリズム", t: "「黄金」の哲学 / 東風の吐息", m: 1.15 },
+  { e: "雷", n: "刻晴", b: "雷光のプリズム", t: "「繁栄」の哲学 / 北風のリング", m: 1.2 },
+  { e: "雷", n: "旅人 (雷)", b: "不要 (冒険ランク報酬)", t: "「浮世」「風雅」「天光」 / 龍王の冠", m: 1.0 },
+  { e: "雷", n: "雷電将軍", b: "雷霆の珠", t: "「天光」の哲学 / 溶滅の刻", m: 1.32 },
+  { e: "雷", n: "九条裟羅", b: "雷霆の珠", t: "「風雅」の哲学 / 灰燼の心", m: 1.08 },
+  { e: "雷", n: "八重神子", b: "ドラゴエアの偽ヒレ", t: "「天光」の哲学 / 万劫の真意", m: 1.24 },
+  { e: "雷", n: "久岐忍", b: "符文の歯車", t: "「風雅」の哲学 / 禍神の禊涙", m: 1.15 },
+  { e: "雷", n: "ドリー", b: "蔵雷の実", t: "「創意」の哲学 / 血玉の枝", m: 1.0 },
+  { e: "雷", n: "セノ", b: "蔵雷の実", t: "「忠言」の哲学 / 凶将の手眼", m: 1.24 },
+  { e: "雷", n: "クロリンデ", b: "原海麟角", t: "「正義」の哲学 / 亘古の黒き羽", m: 1.35 },
+  { e: "雷", n: "セトス", b: "凝雲の鱗甲", t: "「篤行」の哲学 / 空行の虚鈴", m: 1.18 },
+  { e: "雷", n: "オロルン", b: "マーク・オブ・ザ・バインディング", t: "「焚燼」の哲学 / 光なき絹糸", m: 1.16 },
+  { e: "雷", n: "ヴァレサ", b: "秘源の機構・コア", t: "「紛争」の哲学 / 蝕滅の陽炎", m: 1.32 },
+  { e: "雷", n: "イアンサ", b: "深邃の鉤爪", t: "「角逐」の哲学 / 蝕滅の陽炎", m: 1.14 },
+
+  // 氷元素
+  { e: "氷", n: "ガイア", b: "極寒のコア", t: "「詩文」の哲学 / 北風の魂", m: 1.08 },
+  { e: "氷", n: "重雲", b: "極寒のコア", t: "「勤労」の哲学 / 東風の吐息", m: 1.06 },
+  { e: "氷", n: "七七", b: "極寒のコア", t: "「繁栄」の哲学 / 北風のしっぽ", m: 1.0 },
+  { e: "氷", n: "ディオナ", b: "極寒のコア", t: "「自由」の哲学 / 魔王の刃・残片", m: 1.0 },
+  { e: "氷", n: "甘雨", b: "極寒のコア", t: "「勤労」の哲学 / 武煉の魂・孤影", m: 1.26 },
+  { e: "氷", n: "ロサリア", b: "極寒のコア", t: "「詩文」の哲学 / 武煉の魂・孤影", m: 1.1 },
+  { e: "氷", n: "エウルア", b: "凝結の華", t: "「抗争」の哲学 / 龍王の冠", m: 1.24 },
+  { e: "氷", n: "神里綾華", b: "恒常からくりの芯", t: "「風雅」の哲学 / 血玉の枝", m: 1.30 },
+  { e: "氷", n: "アーロイ", b: "凝結の華", t: "「自由」の哲学 / 溶滅の刻", m: 1.02 },
+  { e: "氷", n: "申鶴", b: "ドラゴエアの偽ヒレ", t: "「繁栄」の哲学 / 獄炎の蝶", m: 1.15 },
+  { e: "氷", n: "レイラ", b: "永続コア", t: "「創意」の哲学 / 無心の淵鏡", m: 1.05 },
+  { e: "氷", n: "ミカ", b: "蒼礫蕊羽", t: "「詩文」の哲学 / 無心の淵鏡", m: 1.05 },
+  { e: "氷", n: "フレミネ", b: "奇械部品・コッペリア", t: "「正義」の哲学 / 亘古の黒き羽", m: 1.14 },
+  { e: "氷", n: "リオセスリ", b: "トゥールビヨン装置", t: "「秩序」の哲学 / 亘古の黒き羽", m: 1.30 },
+  { e: "氷", n: "シャルロット", b: "トゥールビヨン装置", t: "「正義」の哲学 / 光なき絹糸", m: 1.05 },
+  { e: "氷", n: "シトラリ", b: "謎霊の護符", t: "「焚燼」の哲学 / 否定と裁断", m: 1.24 },
+  { e: "氷", n: "スカーク", b: "深淵の星核", t: "「紛争」の哲学 / 昇揚のサンプル・駒", m: 1.38 },
+  { e: "氷", n: "アナスターシャ (氷神)", b: "至冬の氷冠", t: "「蒼氷」の哲学 / 蒼白の聖冠", m: 1.45 },
+  { e: "氷", n: "ダニカ", b: "凍てつく星核", t: "「雪原」の哲学 / 蒼白の聖冠", m: 1.28 },
+  // 岩元素
+  { e: "岩", n: "ノエル", b: "玄岩の塔", t: "「抗争」の哲学 / 東風の爪", m: 1.15 },
+  { e: "岩", n: "凝光", b: "玄岩の塔", t: "「繁栄」の哲学 / 北風の魂", m: 1.14 },
+  { e: "岩", n: "鍾離", b: "玄岩の塔", t: "「黄金」の哲学 / 呑天の鯨・只角", m: 1.18 },
+  { e: "岩", n: "アルベド", b: "玄岩の塔", t: "「詩文」の哲学 / 呑天の鯨・只角", m: 1.15 },
+  { e: "岩", n: "旅人 (岩)", b: "不要 (冒険ランク報酬)", t: "「繁栄」「勤労」「黄金」 / 北風のしっぽ", m: 1.05 },
+  { e: "岩", n: "ゴロー", b: "恒常からくりの芯", t: "「天光」の哲学 / 溶滅の刻", m: 1.05 },
+  { e: "岩", n: "荒瀧一斗", b: "獣域王器", t: "「風雅」の哲学 / 灰燼の心", m: 1.26 },
+  { e: "岩", n: "雲菫", b: "獣域王器", t: "「勤労」の哲学 / 灰燼の心", m: 1.06 },
+  { e: "岩", n: "ナヴィア", b: "奇械部品・コペルニクス", t: "「公平」の哲学 / 光なき絹糸", m: 1.34 },
+  { e: "岩", n: "千織", b: "奇械部品・コペルニクス", t: "「天光」の哲学 / 光なき絹糸", m: 1.26 },
+  { e: "岩", n: "シロネン", b: "秘源の機構・コア", t: "「焚燼」の哲学 / 無心の淵鏡", m: 1.22 },
+  { e: "岩", n: "カチーナ", b: "過熟の炎榴", t: "「紛争」の哲学 / 残火の燈燭", m: 1.06 },
+  { e: "岩", n: "シハク", b: "白夜の晶核", t: "「月光」の哲学 / 蒼白の聖冠", m: 1.36 },
+  { e: "岩", n: "イルーガ", b: "白夜の晶核", t: "「秩序」の哲学 / 蒼白の聖冠", m: 1.16 },
+
+  // 草元素
+  { e: "草", n: "旅人 (草)", b: "不要 (冒険ランク報酬)", t: "「忠言」「創意」「篤行」 / 凶将の手眼", m: 1.12 },
+  { e: "草", n: "ティナリ", b: "茸王の鉤状のくちばし", t: "「忠言」の哲学 / 万劫の真意", m: 1.24 },
+  { e: "草", n: "コレイ", b: "茸王の鉤状のくちばし", t: "「篤行」の哲学 / 禍神の禊涙", m: 1.05 },
+  { e: "草", n: "ナヒーダ", b: "滅諍の蔓", t: "「創意」の哲学 / 傀儡の糸", m: 1.32 },
+  { e: "草", n: "アルハイゼン", b: "蒼礫蕊羽", t: "「創意」の哲学 / 無心の淵鏡", m: 1.35 },
+  { e: "草", n: "ヨォーヨ", b: "滅諍の蔓", t: "「勤労」の哲学 / 空行の虚鈴", m: 1.05 },
+  { e: "草", n: "カーヴェ", b: "滅諍の蔓", t: "「創意」の哲学 / 始まりの刹那", m: 1.12 },
+  { e: "草", n: "白朮", b: "常闇の輪", t: "「黄金」の哲学 / 始まりの刹那", m: 1.12 },
+  { e: "草", n: "綺良々", b: "常闇の輪", t: "「浮世」の哲学 / 始まりの刹那", m: 1.05 },
+  { e: "草", n: "エミリエ", b: "金色旋律の断章", t: "「秩序」の哲学 / 絹織りの羽", m: 1.28 },
+  { e: "草", n: "キィニチ", b: "過熟の炎榴", t: "「焚燼」の哲学 / 否定と裁断", m: 1.35 },
+  { e: "草", n: "リンネア", b: "古樹の霊核", t: "「創意」の哲学 / 昇揚のサンプル", m: 1.25 }
+];
+
+let customChars = JSON.parse(localStorage.getItem('gc_custom_chars')) || [];
+let allChars = [...BASE_CHARS, ...customChars];
+let feedbacks = JSON.parse(localStorage.getItem('gc_fb_v2')) || [];
+let convStat = { name: "⚔️ 攻撃力%", mult: 1 };
+let gachaMode = "char";
+let adminLogged = false;
+
+// --- タブ切替 ---
+function openTab(id, btn) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('sec-' + id).classList.add('active');
   btn.classList.add('active');
-  if (id === 'dps') {
-    const s = parseFloat(document.getElementById('total-score').textContent);
-    if (s > 0) document.getElementById('dps-art-score').value = s.toFixed(1);
-  }
 }
 
+// --- ① 聖遺物スコア ---
 const PARTS = ["🌸 花", "🪶 羽", "⏳ 砂", "🏆 杯", "👑 冠"];
-function initArtifacts() {
-  document.getElementById('art-tbody').innerHTML = PARTS.map((p, i) => `<tr><td>${p}</td><td><input type="number" step="0.1" min="0" placeholder="0" id="cr-${i}" oninput="calcArtifacts()"></td><td><input type="number" step="0.1" min="0" placeholder="0" id="cd-${i}" oninput="calcArtifacts()"></td><td><input type="number" step="0.1" min="0" placeholder="0" id="cv-${i}" oninput="calcArtifacts()"></td><td class="art-score" id="sc-${i}">0.0</td></tr>`).join('');
+function initArt() {
+  document.getElementById('art-body').innerHTML = PARTS.map((p, i) => `
+    <tr>
+      <td>${p}</td>
+      <td><input type="number" step="0.1" min="0" placeholder="0" id="cr${i}" oninput="calcArt()"></td>
+      <td><input type="number" step="0.1" min="0" placeholder="0" id="cd${i}" oninput="calcArt()"></td>
+      <td><input type="number" step="0.1" min="0" placeholder="0" id="cv${i}" oninput="calcArt()"></td>
+      <td class="sc-cell" id="sc${i}">0.0</td>
+    </tr>
+  `).join('');
 }
-function selectConvStat(btn) {
-  document.querySelectorAll('#conv-stat-btns .pill-btn').forEach(b => b.classList.remove('active'));
+function setConv(btn) {
+  document.querySelectorAll('#conv-pills .pill').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  currentConvStat = { name: btn.dataset.stat, mult: parseFloat(btn.dataset.mult) };
-  document.getElementById('conv-header').textContent = currentConvStat.name;
-  calcArtifacts();
+  convStat = { name: btn.textContent.trim(), mult: parseFloat(btn.dataset.m) };
+  document.getElementById('conv-th').textContent = convStat.name;
+  calcArt();
 }
-function calcArtifacts() {
-  let total = 0;
+function calcArt() {
+  let tot = 0;
   for (let i = 0; i < 5; i++) {
-    const cr = parseFloat(document.getElementById(`cr-${i}`).value) || 0;
-    const cd = parseFloat(document.getElementById(`cd-${i}`).value) || 0;
-    const cv = parseFloat(document.getElementById(`cv-${i}`).value) || 0;
-    const sc = (cr * 2) + cd + (cv * currentConvStat.mult);
-    document.getElementById(`sc-${i}`).textContent = sc.toFixed(1);
-    total += sc;
+    const cr = parseFloat(document.getElementById('cr'+i).value) || 0;
+    const cd = parseFloat(document.getElementById('cd'+i).value) || 0;
+    const cv = parseFloat(document.getElementById('cv'+i).value) || 0;
+    const sc = (cr * 2) + cd + (cv * convStat.mult);
+    document.getElementById('sc'+i).textContent = sc.toFixed(1);
+    tot += sc;
   }
-  document.getElementById('total-score').textContent = total.toFixed(1);
-  const b = document.getElementById('score-rank');
-  b.textContent = total === 0 ? "未入力" : total >= 220 ? "SSランク (神厳選)" : total >= 190 ? "Sランク (ガチ勢)" : total >= 160 ? "Aランク (実用十分)" : "Bランク (育成中)";
+  document.getElementById('art-total').textContent = tot.toFixed(1);
+  const r = document.getElementById('art-rank');
+  r.textContent = tot === 0 ? "未入力" : tot >= 220 ? "SS (上位1%級)" : tot >= 195 ? "S (ガチ厳選)" : tot >= 165 ? "A (螺旋実用)" : "B (育成途中)";
 }
-function resetArtifacts() { for(let i=0;i<5;i++){document.getElementById(`cr-${i}`).value="";document.getElementById(`cd-${i}`).value="";document.getElementById(`cv-${i}`).value="";} calcArtifacts(); }
-function openAkasha() { const u = document.getElementById('akasha-uid').value.trim(); window.open(u ? `https://akasha.cv{u}` : `https://akasha.cv`, '_blank'); }
-
-function refreshCharSelects() {
-  const opts = savedChars.map((c, i) => `<option value="${i}">${c.name} (${c.day})</option>`).join('');
-  document.getElementById('char-select').innerHTML = opts;
-  document.getElementById('dps-main').innerHTML = opts;
+function resetArt() {
+  for (let i = 0; i < 5; i++) { document.getElementById('cr'+i).value = ""; document.getElementById('cd'+i).value = ""; document.getElementById('cv'+i).value = ""; }
+  calcArt();
 }
-function addNewChar() {
-  const name = document.getElementById('new-char-name').value.trim(), day = document.getElementById('new-char-day').value;
-  if (!name) return alert("キャラ名を入力してください");
-  savedChars.push({ name, day }); localStorage.setItem('gc_chars', JSON.stringify(savedChars));
-  document.getElementById('new-char-name').value = ""; refreshCharSelects();
-  document.getElementById('char-select').value = savedChars.length - 1; loadCharData();
-}
-function loadCharData() {
-  const c = savedChars[document.getElementById('char-select').value];
-  if (c) document.querySelectorAll('#day-btns .pill-btn').forEach(b => b.classList.toggle('active', b.textContent === c.day));
-}
-function selectDay(btn) { document.querySelectorAll('#day-btns .pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
-function calcResin() {
-  const dom = parseInt(document.getElementById('mat-domain').value)||0, boss = parseInt(document.getElementById('mat-boss').value)||0, wk = parseInt(document.getElementById('mat-weekly').value)||0, ld = document.getElementById('mat-leyline-date').value;
-  const total = dom*20 + boss*40 + (wk<=3 ? wk*30 : 90+(wk-3)*60);
-  document.getElementById('resin-result').innerHTML = `<div class="stat-row"><span>必要合計樹脂</span><strong>${total.toLocaleString()} 樹脂</strong></div><div class="stat-row"><span>必要日数 (1日180樹脂)</span><strong>約 ${(total/180).toFixed(1)} 日</strong></div><div class="stat-row"><span>42日間総供給量</span><strong>7,560 樹脂 (残り ${Math.max(0, 7560-total).toLocaleString()})</strong></div><div class="stat-row"><span>地脈の奔流</span><span>${ld ? ld+"から7日間(1日3回)" : "未設定"}</span></div>`;
+function goAkasha(inputId) {
+  const uid = document.getElementById(inputId).value.trim();
+  window.open(uid ? `https://akasha.cv{uid}` : `https://akasha.cv`, '_blank');
 }
 
-function sendEventGems() {
-  const sum = (parseInt(document.getElementById('ev-daily').value)||0) + (parseInt(document.getElementById('ev-event').value)||0) + (parseInt(document.getElementById('ev-abyss').value)||0);
-  document.getElementById('g-gems').value = (parseInt(document.getElementById('g-gems').value)||0) + sum;
-  updatePullCount(); alert(`${sum.toLocaleString()} 原石を加算しました`);
+// --- ② 元素・キャラ選択＆育成素材 ---
+function initElemSelects() {
+  const elemIds = ['mat-elem', 'dps-e1', 'dps-e2', 'dps-e3', 'dps-e4'];
+  const opts = Object.keys(ELEM_ICONS).map(k => `<option value="${k}">${ELEM_ICONS[k]}</option>`).join('');
+  elemIds.forEach(id => { document.getElementById(id).innerHTML = opts; });
+  
+  // 初期設定：風元素旅人
+  document.getElementById('mat-elem').value = "風";
+  filterChars('mat-elem', 'mat-char');
+  onSelectMatChar();
+
+  // DPS初期パーティ例（風旅人・行秋・香菱・ベネット）
+  document.getElementById('dps-e1').value = "風"; filterChars('dps-e1', 'dps-c1');
+  document.getElementById('dps-e2').value = "水"; filterChars('dps-e2', 'dps-c2'); document.getElementById('dps-c2').value = "行秋";
+  document.getElementById('dps-e3').value = "炎"; filterChars('dps-e3', 'dps-c3'); document.getElementById('dps-c3').value = "香菱";
+  document.getElementById('dps-e4').value = "炎"; filterChars('dps-e4', 'dps-c4'); document.getElementById('dps-c4').value = "ベネット";
+  predictReaction();
 }
-function selectBanner(btn) { document.querySelectorAll('#banner-btns .pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentBanner = btn.dataset.type; }
-function updatePullCount() { const t = Math.floor((parseInt(document.getElementById('g-gems').value)||0)/160) + (parseInt(document.getElementById('g-fates').value)||0); document.getElementById('total-pulls-disp').textContent = t; return t; }
-function runGachaSim() {
-  const pulls = updatePullCount(), sp = parseInt(document.getElementById('g-pity').value)||0, tgt = parseInt(document.getElementById('g-target').value)||1, sg = document.getElementById('g-guaranteed').checked, ss = parseInt(document.getElementById('g-loss-streak').value)||0;
-  if (pulls <= 0) return alert("原石または紡がれた運命を入力してください");
-  let ok = 0; const mp = currentBanner==='weapon'?80:90, soft = currentBanner==='weapon'?63:74, br = currentBanner==='weapon'?0.007:0.006;
-  for (let t=0; t<10000; t++) {
-    let p = sp, g = sg, st = ss, got = 0;
-    for (let i=0; i<pulls; i++) {
-      p++; let r = p>=mp ? 1 : p>=soft ? br + (p-soft+1)*(currentBanner==='weapon'?0.07:0.06) : br;
-      if (Math.random() < r) {
-        p = 0;
-        if (g) { got++; g = false; }
-        else {
-          let wr = currentBanner==='weapon'?0.375 : (st>=3?1 : st===2?0.75 : 0.5);
-          if (Math.random() < wr) { got++; st = 0; } else { g = true; st++; }
-        }
-        if (got >= tgt) break;
-      }
-    }
-    if (got >= tgt) ok++;
+
+function filterChars(elemId, charId) {
+  const el = document.getElementById(elemId).value;
+  const list = allChars.filter(c => c.e === el);
+  document.getElementById(charId).innerHTML = list.map(c => `<option value="${c.n}">${c.n}</option>`).join('');
+  if (charId === 'mat-char') onSelectMatChar();
+}
+
+function onSelectMatChar() {
+  const name = document.getElementById('mat-char').value;
+  const c = allChars.find(x => x.n === name);
+  if (!c) return;
+  document.getElementById('char-mat-info').innerHTML = `
+    <div class="row-item"><span>選択中キャラ</span><strong>${ELEM_ICONS[c.e]} / ${c.n}</strong></div>
+    <div class="row-item"><span>👹 ボス素材 (Lv.90まで46個目安)</span><strong>${c.b}</strong></div>
+    <div class="row-item"><span>📖 天賦・週ボス素材</span><strong>${c.t}</strong></div>
+  `;
+  calcMat();
+}
+
+function calcMat() {
+  const name = document.getElementById('mat-char').value;
+  const c = allChars.find(x => x.n === name) || { b: "ボス素材", t: "天賦本" };
+  const dom = parseInt(document.getElementById('m-dom').value) || 0;
+  const boss = parseInt(document.getElementById('m-boss').value) || 0;
+  const wk = parseInt(document.getElementById('m-wk').value) || 0;
+  const ley = document.getElementById('m-ley').value;
+
+  const resin = (dom * 20) + (boss * 40) + (wk <= 3 ? wk * 30 : 90 + (wk - 3) * 60);
+  const estBossDrop = Math.round(boss * 2.55);
+  document.getElementById('mat-res').innerHTML = `
+    <div class="row-item"><span>👹 「${c.b}」獲得見込み (${boss}回)</span><strong>約 ${estBossDrop} 個 (消費: ${boss*40}樹脂)</strong></div>
+    <div class="row-item"><span>📖 「${c.t.split('/')[0].trim()}」秘境 (${dom}周)</span><strong>消費: ${dom*20} 樹脂</strong></div>
+    <div class="row-item"><span>💎 合計必要樹脂 / 必要日数</span><strong>${resin.toLocaleString()} 樹脂 (約 ${(resin/180).toFixed(1)} 日)</strong></div>
+    <div class="row-item"><span>🌿 地脈の奔流</span><span>${ley ? ley + " から7日間 (1日3回2倍)" : "未設定"}</span></div>
+  `;
+}
+
+// --- ③ 原石＆祈願シミュレーター ---
+function calcPrimo() {
+  const ids = ['p-daily','p-ev-main','p-ev-sub1','p-ev-sub2','p-map','p-fest','p-archon','p-pass','p-abyss','p-theater','p-stygian'];
+  const sum = ids.reduce((acc, id) => acc + (parseInt(document.getElementById(id).value) || 0), 0);
+  const pulls = Math.floor(sum / 160);
+  document.getElementById('primo-summary').innerHTML = `
+    <div class="row-item"><span>選択条件での獲得合計（原石換算）</span><strong style="font-size:16px; color:var(--primary-dark);">${sum.toLocaleString()} 原石 (約 ${pulls} 連分)</strong></div>
+  `;
+  return sum;
+}
+document.querySelectorAll('#sec-gacha input, #sec-gacha select').forEach(el => {
+  if (el.id.startsWith('p-')) el.addEventListener('change', calcPrimo);
+  if (el.id.startsWith('p-')) el.addEventListener('input', calcPrimo);
+});
+
+function applyPrimoToGacha() {
+  const add = calcPrimo();
+  const cur = parseInt(document.getElementById('g-gems').value) || 0;
+  document.getElementById('g-gems').value = cur + add;
+  calcTotalPulls();
+  alert(`${add.toLocaleString()} 原石を下の祈願計算に加算しました！`);
+}
+
+function setGachaMode(btn) {
+  document.querySelectorAll('#gacha-type-pills .pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  gachaMode = btn.dataset.mode;
+  const badge = document.getElementById('gacha-rule-badge');
+  const wStreak = document.getElementById('wrap-streak');
+  const wFate = document.getElementById('wrap-fate-pt');
+
+  if (gachaMode === 'char') {
+    badge.innerHTML = "<strong>キャラ祈願:</strong> 天井90連（74連目から確率UP）。すり抜け後次回確定。3回連続すり抜け時は「掴みし明光」により確定。";
+    wStreak.style.display = "block"; wFate.style.display = "none";
+  } else if (gachaMode === 'weapon') {
+    badge.innerHTML = "<strong>武器祈願:</strong> 天井80連（63連目から確率UP）。軌定の命定値1で次回指定武器確定。連続すり抜け時は掴みし明光も適用。";
+    wStreak.style.display = "block"; wFate.style.display = "block";
+  } else {
+    badge.innerHTML = "<strong>集録祈願:</strong> 天井90連（74連目から確率UP）。すり抜け後次回確定（掴みし明光なし）。";
+    wStreak.style.display = "none"; wFate.style.display = "none";
   }
-  const box = document.getElementById('gacha-result'); box.style.display = 'block';
-  box.innerHTML = `<div style="font-size:16px;">目標達成確率: <strong style="color:var(--accent); font-size:22px;">${(ok/100).toFixed(1)}%</strong></div><div class="stat-row"><span>試行回数</span><span>${pulls} 連 (天井:${sp})</span></div>`;
 }
 
-function selectEnemyLv(btn) { document.querySelectorAll('#enemy-lv-btns .pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentEnemyLv = parseInt(btn.dataset.lv); }
-function calcDPS() {
-  const atk = parseFloat(document.getElementById('dps-atk').value)||2000, sc = parseFloat(document.getElementById('dps-art-score').value)||150, rot = parseFloat(document.getElementById('dps-rot').value)||20, tm = document.getElementById('dps-team').value;
-  const def = 190 / (190 + currentEnemyLv + 100), crit = 1 + (sc * 0.0085), mult = tm==='vaporize'?1.45 : tm==='aggravate'?1.38 : tm==='freeze'?1.32 : 1.35;
-  const tot = atk * 28.0 * 1.6 * crit * mult * def * 0.9 * (rot / 20);
-  const box = document.getElementById('dps-result'); box.style.display = 'block';
-  box.innerHTML = `<div style="font-size:16px;">推定DPS: <strong style="color:var(--accent); font-size:22px;">${Math.round(tot/rot).toLocaleString()}</strong> /秒</div><div class="stat-row"><span>1ローテ総ダメージ</span><span>約 ${Math.round(tot).toLocaleString()}</span></div>`;
+function calcTotalPulls() {
+  const g = parseInt(document.getElementById('g-gems').value) || 0;
+  const f = parseInt(document.getElementById('g-fates').value) || 0;
+  const tot = Math.floor(g / 160) + f;
+  document.getElementById('g-total-pulls').textContent = tot;
+  return tot;
 }
 
-function submitFeedback() {
-  const txt = document.getElementById('fb-text').value.trim(); if (!txt) return alert("内容を入力してください");
-  feedbacks.unshift({ text: txt, date: new Date().toLocaleString('ja-JP') }); localStorage.setItem('gc_feedbacks', JSON.stringify(feedbacks));
-  document.getElementById('fb-text').value = ""; renderFeedbacks(); alert("送信しました");
-}
-function toggleAdmin() { if (document.getElementById('admin-pass').value === "6340") { isAdminOpen = !isAdminOpen; renderFeedbacks(); } else alert("パスワードが違います (初期: 6340)"); }
-function renderFeedbacks() {
-  const l = document.getElementById('fb-list');
-  if (!isAdminOpen) { l.innerHTML = `<div class="sub-note">現在 ${feedbacks.length} 件保存されています。</div>`; return; }
-  l.innerHTML = feedbacks.length ? feedbacks.map((f,i)=>`<div class="msg-item"><div class="msg-meta"><span>#${feedbacks.length-i}</span><span>${f.date}</span></div><div>${f.text.replace(/</g,"&lt;")}</div></div>`).join('') : `<div class="sub-note">意見はありません。</div>`;
-}
+function simulateGacha() {
+  const pulls = calcTotalPulls();
+  const startPity = parseInt(document.getElementById('g-pity').value) || 0;
+  const target = parseInt(document.getElementById('g-target').value) || 1;
+  const startGuar = document.getElementById('g-guar').checked;
+  const startStreak = parseInt(document.getElementById('g-streak').value) || 0;
+  const startFate = parseInt(document.getElementById('g-fate-pt').value) || 0;
 
-initArtifacts(); refreshCharSelects(); calcResin(); renderFeedbacks();
-</script>
-</body>
-</html>
