@@ -115,3 +115,148 @@
     <p class="sub-note">Ver.7.3の42日間、1日180樹脂。奔流は7日間・1日3回で計算（開催日は告知を確認して入力）。</p>
   </div>
 </section>
+<section id="tab-gacha" class="section">
+  <div class="card">
+    <h2>🌟 Ver.7.3 獲得原石計算</h2>
+    <div class="grid-3">
+      <div><label>デイリー(42日)</label><input type="number" id="ev-daily" value="2520"></div>
+      <div><label>イベント/探索</label><input type="number" id="ev-event" value="4200"></div>
+      <div><label>螺旋/シアター</label><input type="number" id="ev-abyss" value="2400"></div>
+    </div>
+    <button class="action-btn secondary" onclick="sendEventGems()">ガチャ計算へ送る</button>
+    <p class="sub-note">イベントの初期値はVer.7.3の事前予想を参考にした目安です。バージョンに合わせて書き換えてください。螺旋の層ごとの配分は概算です。</p>
+  </div>
+  <div class="card">
+    <h2>🎲 祈願シミュレーター</h2>
+    <label>祈願の種類</label>
+    <div class="btn-group" id="banner-btns">
+      <button class="pill-btn active" data-type="char" onclick="selectBanner(this)">👤 キャラ</button>
+      <button class="pill-btn" data-type="weapon" onclick="selectBanner(this)">⚔ 武器</button>
+      <button class="pill-btn" data-type="chronicled" onclick="selectBanner(this)">📜 集録</button>
+    </div>
+    <div class="grid-2">
+      <div><label>💠 原石</label><input type="number" id="g-gems" value="0" min="0" oninput="updatePullCount()"></div>
+      <div><label>🌟 紡がれた運命</label><input type="number" id="g-fates" value="0" min="0" oninput="updatePullCount()"></div>
+      <div><label>天井カウント</label><input type="number" id="g-pity" value="0" min="0" max="89"></div>
+      <div><label>ほしい枚数</label><input type="number" id="g-target" value="1" min="1" max="7"></div>
+      <div><label>連続すり抜け回数</label><input type="number" id="g-loss-streak" value="0" min="0" max="3"></div>
+      <div style="display:flex; align-items:center; padding-top:18px;"><input type="checkbox" id="g-guaranteed" style="width:auto; margin-right:8px;"><label for="g-guaranteed" style="margin:0; color:var(--text);">次はピックアップ確定</label></div>
+    </div>
+    <div style="margin-top:10px; font-size:13px; color:var(--muted);">合計引ける回数: <strong id="total-pulls-disp" style="color:var(--accent);">0</strong> 連</div>
+    <button class="action-btn" onclick="runGachaSim()">シミュレーション</button>
+    <div class="result-box" id="gacha-result" style="display:none;"></div>
+  </div>
+</section>
+
+<section id="tab-dps" class="section">
+  <div class="card">
+    <h2>⚔ 簡易DPS推定</h2>
+    <div class="grid-2">
+      <div><label>メインアタッカー</label><select id="dps-main"></select></div>
+      <div><label>編成タイプ</label><select id="dps-team"><option value="vaporize">蒸発・溶解編成</option><option value="aggravate">激化・超開花編成</option><option value="freeze">凍結・氷共鳴編成</option><option value="hyper">単元素・ハイパー</option></select></div>
+      <div><label>敵レベル</label><div class="btn-group" id="enemy-lv-btns" style="margin-bottom:0;"><button class="pill-btn active" data-lv="90" onclick="selectEnemyLv(this)">90</button><button class="pill-btn" data-lv="100" onclick="selectEnemyLv(this)">100</button><button class="pill-btn" data-lv="110" onclick="selectEnemyLv(this)">110</button></div></div>
+      <div><label>ローテ秒</label><input type="number" id="dps-rot" value="20" min="5" max="60"></div>
+      <div><label>参照ステータス (攻撃力等)</label><input type="number" id="dps-atk" value="2000" min="500"></div>
+      <div><label>聖遺物スコア</label><input type="number" id="dps-art-score" value="180" step="0.1"></div>
+    </div>
+    <button class="action-btn" onclick="calcDPS()">DPSを計算する</button>
+    <div class="result-box" id="dps-result" style="display:none;"></div>
+    <p class="sub-note">簡易推定です（Akashaの計算とは別物）。天賦倍率は役割ごとの仮の値、ダメバフ60%、敵の耐性10%で計算し、反応の種類と回数は編成から推測します。月反応と星反応は未対応です。同じ条件で装備を比べる目安にしてください。</p>
+  </div>
+</section>
+
+<section id="tab-feedback" class="section">
+  <div class="card">
+    <h2>📮 意見箱</h2>
+    <textarea id="fb-text" rows="3" placeholder="不具合報告や追加してほしい機能などを入力..."></textarea>
+    <button class="action-btn" onclick="submitFeedback()">管理者に送る</button>
+    <p class="sub-note">内容はこのアプリのブラウザ内に保存され、管理者と送った本人が読めます。</p>
+  </div>
+  <div class="card">
+    <h3>🔐 管理者用：届いた意見</h3>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+      <input type="password" id="admin-pass" placeholder="管理者パスワード (初期: 6340)">
+      <button class="action-btn secondary small" onclick="toggleAdmin()">表示切替</button>
+    </div>
+    <div id="fb-list"></div>
+  </div>
+</section>
+
+<footer><strong>⚠ ご注意</strong><br>計算結果には誤りがある場合があります。確率やダメージは推定を含みます。ゲーム内の表示や公式のお知らせも確認してください。本ツールは非公式です。</footer>
+
+<script>
+const DEFAULT_CHARS = [{name:"アナスターシャ (氷神)",day:"月・木・日"},{name:"ダニカ",day:"火・金・日"},{name:"クロリンデ",day:"水・土・日"},{name:"シハク",day:"月・木・日"},{name:"コロンビーナ",day:"火・金・日"},{name:"マーヴィカ",day:"月・木・日"}];
+let savedChars = JSON.parse(localStorage.getItem('gc_chars')) || DEFAULT_CHARS;
+let feedbacks = JSON.parse(localStorage.getItem('gc_feedbacks')) || [];
+let currentConvStat = { name: "攻撃力%", mult: 1 }, currentBanner = "char", currentEnemyLv = 90, isAdminOpen = false;
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'dps') {
+    const s = parseFloat(document.getElementById('total-score').textContent);
+    if (s > 0) document.getElementById('dps-art-score').value = s.toFixed(1);
+  }
+}
+
+const PARTS = ["🌸 花", "🪶 羽", "⏳ 砂", "🏆 杯", "👑 冠"];
+function initArtifacts() {
+  document.getElementById('art-tbody').innerHTML = PARTS.map((p, i) => `<tr><td>${p}</td><td><input type="number" step="0.1" min="0" placeholder="0" id="cr-${i}" oninput="calcArtifacts()"></td><td><input type="number" step="0.1" min="0" placeholder="0" id="cd-${i}" oninput="calcArtifacts()"></td><td><input type="number" step="0.1" min="0" placeholder="0" id="cv-${i}" oninput="calcArtifacts()"></td><td class="art-score" id="sc-${i}">0.0</td></tr>`).join('');
+}
+function selectConvStat(btn) {
+  document.querySelectorAll('#conv-stat-btns .pill-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentConvStat = { name: btn.dataset.stat, mult: parseFloat(btn.dataset.mult) };
+  document.getElementById('conv-header').textContent = currentConvStat.name;
+  calcArtifacts();
+}
+function calcArtifacts() {
+  let total = 0;
+  for (let i = 0; i < 5; i++) {
+    const cr = parseFloat(document.getElementById(`cr-${i}`).value) || 0;
+    const cd = parseFloat(document.getElementById(`cd-${i}`).value) || 0;
+    const cv = parseFloat(document.getElementById(`cv-${i}`).value) || 0;
+    const sc = (cr * 2) + cd + (cv * currentConvStat.mult);
+    document.getElementById(`sc-${i}`).textContent = sc.toFixed(1);
+    total += sc;
+  }
+  document.getElementById('total-score').textContent = total.toFixed(1);
+  const b = document.getElementById('score-rank');
+  b.textContent = total === 0 ? "未入力" : total >= 220 ? "SSランク (神厳選)" : total >= 190 ? "Sランク (ガチ勢)" : total >= 160 ? "Aランク (実用十分)" : "Bランク (育成中)";
+}
+function resetArtifacts() { for(let i=0;i<5;i++){document.getElementById(`cr-${i}`).value="";document.getElementById(`cd-${i}`).value="";document.getElementById(`cv-${i}`).value="";} calcArtifacts(); }
+function openAkasha() { const u = document.getElementById('akasha-uid').value.trim(); window.open(u ? `https://akasha.cv{u}` : `https://akasha.cv`, '_blank'); }
+
+function refreshCharSelects() {
+  const opts = savedChars.map((c, i) => `<option value="${i}">${c.name} (${c.day})</option>`).join('');
+  document.getElementById('char-select').innerHTML = opts;
+  document.getElementById('dps-main').innerHTML = opts;
+}
+function addNewChar() {
+  const name = document.getElementById('new-char-name').value.trim(), day = document.getElementById('new-char-day').value;
+  if (!name) return alert("キャラ名を入力してください");
+  savedChars.push({ name, day }); localStorage.setItem('gc_chars', JSON.stringify(savedChars));
+  document.getElementById('new-char-name').value = ""; refreshCharSelects();
+  document.getElementById('char-select').value = savedChars.length - 1; loadCharData();
+}
+function loadCharData() {
+  const c = savedChars[document.getElementById('char-select').value];
+  if (c) document.querySelectorAll('#day-btns .pill-btn').forEach(b => b.classList.toggle('active', b.textContent === c.day));
+}
+function selectDay(btn) { document.querySelectorAll('#day-btns .pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+function calcResin() {
+  const dom = parseInt(document.getElementById('mat-domain').value)||0, boss = parseInt(document.getElementById('mat-boss').value)||0, wk = parseInt(document.getElementById('mat-weekly').value)||0, ld = document.getElementById('mat-leyline-date').value;
+  const total = dom*20 + boss*40 + (wk<=3 ? wk*30 : 90+(wk-3)*60);
+  document.getElementById('resin-result').innerHTML = `<div class="stat-row"><span>必要合計樹脂</span><strong>${total.toLocaleString()} 樹脂</strong></div><div class="stat-row"><span>必要日数 (1日180樹脂)</span><strong>約 ${(total/180).toFixed(1)} 日</strong></div><div class="stat-row"><span>42日間総供給量</span><strong>7,560 樹脂 (残り ${Math.max(0, 7560-total).toLocaleString()})</strong></div><div class="stat-row"><span>地脈の奔流</span><span>${ld ? ld+"から7日間(1日3回)" : "未設定"}</span></div>`;
+}
+
+function sendEventGems() {
+  const sum = (parseInt(document.getElementById('ev-daily').value)||0) + (parseInt(document.getElementById('ev-event').value)||0) + (parseInt(document.getElementById('ev-abyss').value)||0);
+  document.getElementById('g-gems').value = (parseInt(document.getElementById('g-gems').value)||0) + sum;
+  updatePullCount(); alert(`${sum.toLocaleString()} 原石を加算しました`);
+}
+function selectBanner(btn) { document.querySelectorAll('#banner-btns .pill-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentBanner = btn.dataset.type; }
+function updatePullCount() { const t = Math.floor((parseInt(document.getElementById('g-gems').value)||0)/160) + (parseInt(document.getElementById('g-fates').value)||0); document.getElementById('total-pulls-disp').textContent = t; return t; }
+function runGachaSim() {
