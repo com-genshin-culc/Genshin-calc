@@ -579,17 +579,17 @@ function renderBuildSlots() {
 
     let synthHtml = "";
     if (isChar && infoObj) {
-      const bNeeds =;
+      const bNeeds = new Array(9, 63, 114);
       const bNames = [`「${infoObj.book}」の教え`, `「${infoObj.book}」の導き`, `「${infoObj.book}」の哲学`];
       const bDef = calc3to1(bNeeds, s.bHave);
 
       const mTiers = MOB_TIERS[infoObj.mob] || MOB_TIERS["その他敵素材"];
-      const mNeeds =;
+      const mNeeds = new Array(36, 96, 129);
       const mDef = calc3to1(mNeeds, s.mHave);
 
       const gBase = GEM_NAMES[infoObj.e] || "元素宝石";
       const gNames = [`${gBase}・砕屑`, `${gBase}・欠片`, `${gBase}・塊`, `${gBase}`];
-      const gNeeds =;
+      const gNeeds = new Array(1, 9, 9, 6);
       const gDef = calc3to1(gNeeds, s.gHave);
 
       synthHtml = `
@@ -614,7 +614,7 @@ function renderBuildSlots() {
           <div style="font-size:11px;color:var(--primary-dark);font-weight:700;">👉 合成後不足: 砕屑 ${gDef[0]} ／ 欠片 ${gDef[1]} ／ 塊 ${gDef[2]} ／ 宝石 ${gDef[3]}</div>
         </div>`;
     } else if (!isChar && infoObj) {
-      const wNeeds = s.rarity === 5 ? [5, 14, 14, 6] :;
+      const wNeeds = s.rarity === 5 ? new Array(5, 14, 14, 6) : new Array(3, 9, 9, 4);
       const wDef = calc3to1(wNeeds, s.gHave);
       synthHtml = `
         <div class="synth-box">
