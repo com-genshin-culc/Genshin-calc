@@ -528,7 +528,11 @@ function calcArt() {
   document.getElementById('art-rank').textContent = tot === 0 ? "未入力" : tot >= 220 ? "SS (上位1%級)" : tot >= 195 ? "S (ガチ厳選)" : tot >= 165 ? "A (螺旋実用)" : "B (育成途中)";
 }
 function resetArt() { for(let i=0;i<5;i++){document.getElementById('cr'+i).value="";document.getElementById('cd'+i).value="";document.getElementById('cv'+i).value="";} calcArt(); }
-function goAkasha(id) { const u = document.getElementById(id).value.trim(); window.open(u ? `https://akasha.cv{u}` : `https://akasha.cv`, '_blank'); }
+function goAkasha(id) {
+  const raw = document.getElementById(id).value.trim().replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');
+  window.location.href = raw ? 'https://akasha.cv' + raw : 'https://akasha.cv';
+}
+
 
 // --- ② 同時育成＆3個合成計算＆1ヶ月カレンダー ---
 function calc3to1(needs, haves) {
